@@ -2,42 +2,50 @@
 
 ## Project Structure & Module Organization
 
-This Python 3.12 project uses a `src` layout. Code lives in `src/robot_skill_lab/`:
+This Python 3.12 project uses `src/robot_skill_lab/`:
 
-- `tasks/balance/`: manager-based tasks, with shared terms in `mdp/`.
-- `tasks/balance_direct/` and `tasks/balance_marl_direct/`: direct single-agent and multi-agent environments.
-- Each family's `config/cartpole/` contains robot-specific configuration, Gym registration, and `agents/` settings. Add robots as sibling configuration directories.
-- `assets/`: asset configuration; place project-owned data under `assets/data/`.
+- `tasks/`: environments, shared MDP terms, robot configurations, and Gym registrations.
+  Current velocity tasks use manager-based environments and RSL-RL training configurations.
+- `assets/`: robot configurations, local model files, and upstream licenses. When adding
+  robots, keep the runtime exports and their corresponding type stubs consistent.
 
-Registration tests live in `tests/`; `scripts/list_envs.py` wraps the Isaac Lab CLI. See `docs/isaaclab/README.md` for detailed workflows.
+Registration tests live in `tests/`; `scripts/list_envs.py` wraps the Isaac Lab CLI.
+For development workflows and usage instructions, refer to `docs/isaaclab/README.md`.
 
 ## Build, Test, and Development Commands
 
-Run commands from the repository root:
+Run from the repository root:
 
-- `uv sync`: install locked dependencies and create `.venv`.
-- `uv build`: build the package using `uv_build`.
-- `uv run isaaclab --editor`: generate editor configuration.
-- `uv run isaaclab list_envs --show_presets`: inspect registered environments and presets.
-- `uv run pytest`: run the test suite.
-- `uv run pre-commit run --all-files`: run Ruff, spelling, whitespace, and repository checks; hooks may modify files.
-
-Tasks are scaffolds. Complete `MISSING` values and `NotImplementedError` functions before simulation or training. Once implemented, exercise a task with `uv run isaaclab random_agent --task <TASK_NAME> --num_envs 16`.
+- `uv sync`: install dependencies; verify editable paths in `[tool.uv.sources]` first.
+- `uv run isaaclab list_envs --show_presets`: inspect task registrations.
+- `uv run pytest`: run tests without launching simulation.
+- `uv run ruff check .` and `uv run ruff format .`: lint and format Python.
+- `uv run pre-commit run`: check staged files; hooks may modify them.
 
 ## Coding Style & Naming Conventions
 
-Use four-space indentation, snake_case functions/modules, and PascalCase classes such as `BalanceEnvCfg`. Prefer short, descriptive names and straightforward, explicit control flow. Avoid unnecessary abstraction.
-
-Ruff targets Python 3.12 with a 120-character line limit and custom Isaac Lab import groups. Use `uv run ruff check .` and `uv run ruff format .`. Preserve BSD-3-Clause headers; refer to `.github/LICENSE_HEADER.txt`.
+- Use four-space indentation.
+- Use snake_case for functions/modules and PascalCase for classes.
+- Follow Ruff's 120-character line limit.
+- Prefer explicit code and minimal abstractions.
+- Follow Isaac Lab source conventions for all naming, comments, file organization, and architectural structure.
+- Keep copied Isaac Lab code, comments, and configuration layout close to upstream.
+- Preserve original copyright notices.
 
 ## Testing Guidelines
 
-Use pytest files named `test_*.py` and functions named `test_*`. Update `tests/test_registration.py` when changing task IDs or entry points. Available markers are `unit`, `integration`, `smoke`, and `kitless`; apply them appropriately to new tests. Keep fixtures local and use public Isaac Lab APIs. No coverage threshold is configured. Report simulator validation separately from registration tests.
+Add tests only when necessary, after explaining the need and obtaining human approval.
+Prefer running existing tests. Update expectations when public behavior changes, rather
+than for routine parameter tuning. Approved tests must check meaningful behavior without
+mirroring implementation. Use `test_*.py` files and `test_*` functions for approved tests.
+Passing registration tests does not verify asset conversion, simulation, or learning.
 
 ## Commit & Pull Request Guidelines
 
-Recent commits use prefixes such as `docs:` and `chore:` with concise Chinese summaries. Follow that prefix-and-summary pattern. PRs should explain the change, affected tasks, validation commands and results, and any remaining scaffolding; link relevant issues.
+Use `feat:`, `docs:`, or `chore:` prefixes followed by concise Chinese commit summaries.
+PR descriptions should explain the affected tasks, changes made, and validation performed.
 
-## Configuration & Assets
-
-Verify editable Isaac Lab paths in `[tool.uv.sources]` before installation. Commit dependency changes with `uv.lock`. Use Git LFS for USD assets as configured in `.gitattributes`.
+Normally, let `insert-license` add copyright notices using `.github/LICENSE_HEADER.txt`.
+For unchanged upstream imports, skip this hook with `SKIP=insert-license git commit ...`.
+Review any hook edits and stage them again before retrying the commit. Use `--all-files`
+only when you intend to apply hooks across the repository, including unchanged files.
