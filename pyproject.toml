@@ -132,6 +132,8 @@ isaaclab = ["isaaclab", "isaaclab_newton", "isaaclab_ov", "isaaclab_physx"]
 "**/__init__.py" = ["F401", "F403"]
 "**/__init__.pyi" = ["F401", "F403"]
 "scripts/**/*.py" = ["E402"]
+# Preserve Isaac Lab's SceneEntityCfg defaults in the copied MDP terms.
+"src/robot_skill_lab/tasks/velocity/mdp/*.py" = ["B008"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -167,4 +169,3 @@ explicit = true
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"
 explicit = true
-

@@ -13,22 +13,45 @@ import robot_skill_lab.tasks  # noqa: F401
 def test_task_registrations():
     """The project tasks must expose valid environment and agent entry points."""
     expected = {
-        "RobotSkillLab-Balance-Cartpole": {
+        "RobotSkillLab-Velocity-Flat-UnitreeGo2": {
             "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
-            "env_cfg_entry_point": "robot_skill_lab.tasks.balance.config.cartpole.env_cfg:BalanceEnvCfg",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.go2.flat_env_cfg:UnitreeGo2FlatEnvCfg",
             "default_agent": "rsl_rl",
         },
-        "RobotSkillLab-Balance-Cartpole-Direct": {
-            "entry_point": "robot_skill_lab.tasks.balance_direct.config.cartpole.env:BalanceEnv",
-            "env_cfg_entry_point": "robot_skill_lab.tasks.balance_direct.config.cartpole.env_cfg:BalanceEnvCfg",
+        "RobotSkillLab-Velocity-Rough-UnitreeGo2": {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.go2.rough_env_cfg:UnitreeGo2RoughEnvCfg",
             "default_agent": "rsl_rl",
         },
-        "RobotSkillLab-Balance-Marl-Cartpole-Direct": {
-            "entry_point": "robot_skill_lab.tasks.balance_marl_direct.config.cartpole.env:BalanceMarlEnv",
-            "env_cfg_entry_point": (
-                "robot_skill_lab.tasks.balance_marl_direct.config.cartpole.env_cfg:",
-                "BalanceMarlEnvCfg",
-            ),
+        "RobotSkillLab-Velocity-Flat-G1": {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.g1.flat_env_cfg:G1FlatEnvCfg",
+            "default_agent": "rsl_rl",
+        },
+        "RobotSkillLab-Velocity-Rough-G1": {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.g1.rough_env_cfg:G1RoughEnvCfg",
+            "default_agent": "rsl_rl",
+        },
+        "RobotSkillLab-Velocity-Flat-UnitreeGo2W": {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.go2w.flat_env_cfg:UnitreeGo2WFlatEnvCfg",
+            "default_agent": "rsl_rl",
+        },
+        "RobotSkillLab-Velocity-Rough-UnitreeGo2W": {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.go2w.rough_env_cfg:UnitreeGo2WRoughEnvCfg",
+            "default_agent": "rsl_rl",
+        },
+        "RobotSkillLab-Velocity-Flat-AnymalC": {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.anymal_c.flat_env_cfg:AnymalCFlatEnvCfg",
+            "default_agent": "rsl_rl",
+        },
+        "RobotSkillLab-Velocity-Rough-AnymalC": {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": "robot_skill_lab.tasks.velocity.config.anymal_c.rough_env_cfg:AnymalCRoughEnvCfg",
+            "default_agent": "rsl_rl",
         },
     }
 
