@@ -25,7 +25,10 @@ def test_task_registrations():
         },
         "RobotSkillLab-Balance-Marl-Cartpole-Direct": {
             "entry_point": "robot_skill_lab.tasks.balance_marl_direct.config.cartpole.env:BalanceMarlEnv",
-            "env_cfg_entry_point": "robot_skill_lab.tasks.balance_marl_direct.config.cartpole.env_cfg:BalanceMarlEnvCfg",
+            "env_cfg_entry_point": (
+                "robot_skill_lab.tasks.balance_marl_direct.config.cartpole.env_cfg:",
+                "BalanceMarlEnvCfg",
+            ),
         },
     }
 
