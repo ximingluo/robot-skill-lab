@@ -23,6 +23,7 @@ Manager-based 速度追踪任务复制、适配。
 | `ang_vel_xy_l2` | -0.05 | `wx^2 + wy^2` | 抑制横滚、俯仰转动 |
 | `joint_torques_l2` | -- | `sum(torque^2)` | 减少关节力矩 |
 | `joint_acc_l2` | -- | `sum(q_acc^2)` | 抑制关节速度突变 |
+| `joint_acc_wheel_l2` | -2.5e-9 | `sum(wheel_acc^2)` | Go2W 轮子单独约束 |
 | `action_rate_l2` | -- | `sum((action-prev_action)^2)` | 平滑相邻动作 |
 | `feet_air_time` | -- | `move * sum(first_contact*(air_time-0.5))` | 鼓励足部充分腾空 |
 | `feet_air_time_positive_biped` | -- | `move * single * min(t,0.4)` | 鼓励双足交替单脚支撑 |
@@ -43,17 +44,26 @@ Manager-based 速度追踪任务复制、适配。
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `track_lin_vel_xy_exp` | 1 | 1 | 1.5 | 1.5 | 1.5 | 1.5 | 0.0 | 0.0 | Go2、Go2W 权重更高；G1 使用航向系版本 |
 | `track_ang_vel_z_exp` | 0.5 | 0.5 | 0.75 | 0.75 | 0.75 | 0.75 | 0.0 | 0.0 | G1 改用世界系版本 |
-| `track_ang_vel_z_world_exp` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 2 | 1 | 仅 G1 启用，Rough 权重为 Flat 的两倍 |
 | `lin_vel_z_l2` | -2 | -2 | -2 | -2 | -2 | -2 | 0.0 | -0.2 | G1 Rough 关闭，Flat 使用较小惩罚 |
 | `joint_torques_l2` | -1e-5 | -2.5e-5 | -2e-4 | -2e-4 | -2e-4 | -2e-4 | -1.5e-7 | -2e-6 | 按机器人调整；部分配置仅约束指定关节 |
-| `joint_acc_l2` | -2.5e-7 | -2.5e-7 | -2.5e-7 | -2.5e-7 | -2.5e-7 | -2.5e-7 | -1.25e-7 | -1e-7 | G1 权重绝对值更小，且仅约束髋、膝关节 |
+| `joint_acc_l2` | -2.5e-7 | -2.5e-7 | -2.5e-7 | -2.5e-7 | -2.5e-7 | -2.5e-7 | -1.25e-7 | -1e-7 | Go2W 仅约束腿部；G1 仅约束髋、膝关节 |
+| `joint_acc_wheel_l2` | 0.0 | 0.0 | 0.0 | 0.0 | -2.5e-9 | -2.5e-9 | 0.0 | 0.0 | 仅 Go2W 启用，使用 joint_acc_l2 函数 |
 | `action_rate_l2` | -0.01 | -0.01 | -0.005 | -0.005 | -0.005 | -0.005 | -0.005 | -0.005 | Go2、Go2W、G1 的权重绝对值为 ANYmal-C 的一半 |
 | `feet_air_time` | 0.125 | 0.5 | 0.01 | 0.25 | 0.0 | 0.0 | 0.0 | 0.0 | Go2、ANYmal-C 在 Flat 增大权重；Go2W 关闭 |
-| `feet_air_time_positive_biped` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.25 | 0.75 | 仅 G1 启用，Flat 权重更高 |
 | `flat_orientation_l2` | 0.0 | -5 | 0.0 | -2.5 | 0.0 | -2.5 | -1 | -1 | 四足及轮足仅 Flat 启用；G1 两种地形均启用 |
-| `joint_pos_limits` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | -1 | -1 | 仅 G1 启用，约束踝关节软限位 |
-| `joint_deviation_l1 (hip/arms/torso)` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | -0.1 | -0.1 | 仅 G1 启用，髋部、手臂、躯干分别计算 |
-| `joint_deviation_l1 (fingers)` | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | -0.05 | -0.05 | 仅 G1 启用，权重绝对值为其他姿态项的一半 |
+
+仅 G1 启用的奖励：
+
+| 奖励 | Rough | Flat | 说明 |
+| --- | --- | --- | --- |
+| `track_lin_vel_xy_yaw_frame_exp` | 1 | 1 | 追踪航向系平面速度 |
+| `track_ang_vel_z_world_exp` | 2 | 1 | 追踪世界系偏航角速度 |
+| `feet_air_time_positive_biped` | 0.25 | 0.75 | 鼓励交替单脚支撑 |
+| `joint_pos_limits` | -1 | -1 | 约束踝关节软限位 |
+| `joint_deviation_l1 (hip/arms/torso)` | -0.1 | -0.1 | 三组分别计算 |
+| `joint_deviation_l1 (fingers)` | -0.05 | -0.05 | 约束手指姿态 |
+| `is_terminated` | -200 | -200 | 惩罚非超时终止 |
+| `feet_slide` | -0.1 | -0.1 | 减少触地足端滑动 |
 
 ## Observations
 
