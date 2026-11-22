@@ -4,6 +4,8 @@
 
 `src/robot_skill_lab/tasks/velocity` 基于 Isaac Lab 3.0 的
 Manager-based 速度追踪任务复制、适配。
+Go2W 的腿轮加速度分离与腿部姿态偏离惩罚借鉴
+[robot_lab](https://github.com/fan-ziqi/robot_lab)。
 
 - 目标为平面线速度和偏航角速度；每 10 秒重采样命令，
 - 默认通过航向误差生成偏航角速度，2% 环境使用站立命令。
@@ -12,6 +14,9 @@ Manager-based 速度追踪任务复制、适配。
 
 > isaaclab 的奖励函数优雅在于是一类任务或者机器人的通用奖励，并控制变量进行基准测试微调
 > 在不花大量时间做基准测试的情况下，建议在基座上进行研究
+
+`err` 为对应坐标系的速度误差，`I` 表示条件成立取 1，否则取 0。
+`move = I(命令平面速度 > 0.1)`，`q0` 为默认关节位置。
 
 | 奖励函数 | 权重 | 实现 | 说明 |
 | --- | --- | --- | --- |
@@ -33,12 +38,12 @@ Manager-based 速度追踪任务复制、适配。
 | `base_height_l2` | -30 | `(z-z_target)^2` | 维持目标机身高度 |
 | `is_terminated` | -200 | `I(terminated)` | 惩罚非超时终止 |
 | `feet_slide` | -0.1 | `sum(I(force>1)*norm(foot_vxy))` | 减少触地足端滑动 |
+| `joint_pos_penalty` | -1 | `scale * norm(q-q0) * upright` | Go2W 腿部姿态约束 |
 | `joint_deviation_l1` | -- | `sum(abs(q-q0))` | 约束关节偏离默认姿态 |
 | `feet_air_time_variance` | 0.0 | `move * (var(air)+var(contact))` | 衡量足间步态时长差异 |
 | `stand_still_joint_deviation_l1` | 0.0 | `I(speed<0.06)*sum(abs(q-q0))` | 低速命令下保持默认姿态 |
 
-`err` 为对应坐标系的速度误差，`I` 表示条件成立取 1，否则取 0。
-`move = I(命令平面速度 > 0.1)`，`q0` 为默认关节位置。
+各任务不同权重对比：
 
 | 奖励 | ANYmal-C Rough | ANYmal-C Flat | Go2 Rough | Go2 Flat | Go2W Rough | Go2W Flat | G1 Rough | G1 Flat | 说明 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

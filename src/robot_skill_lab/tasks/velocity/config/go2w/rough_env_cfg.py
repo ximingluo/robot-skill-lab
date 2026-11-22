@@ -48,6 +48,18 @@ class UnitreeGo2WRewards(RewardsCfg):
         params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_foot_joint"])},
     )
 
+    joint_pos_penalty = RewTerm(
+        func=mdp.joint_pos_penalty,
+        weight=-1.0,
+        params={
+            "command_name": "base_velocity",
+            "asset_cfg": SceneEntityCfg("robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]),
+            "stand_still_scale": 5.0,
+            "velocity_threshold": 0.5,
+            "command_threshold": 0.1,
+        },
+    )
+
 
 @configclass
 class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
