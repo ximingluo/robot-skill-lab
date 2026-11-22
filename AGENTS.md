@@ -22,14 +22,14 @@ uv run isaaclab train \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2W
 ```
 
-For play, add the Newton visualizer and use 256 environments:
+For play, add the Newton visualizer and use 32 environments:
 
 ```bash
 uv run isaaclab play \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2W \
     --viz newton \
-    --num_envs 256
+    --num_envs 32
 ```
 
 Replace the task ID as needed. Use `--rl_library` to select the training framework.
