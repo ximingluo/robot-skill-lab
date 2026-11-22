@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -29,15 +34,18 @@ class UnitreeGo2WActionsCfg(ActionsCfg):
 
 @configclass
 class UnitreeGo2WRewards(RewardsCfg):
-    """Adds a base-height term on top of the shared velocity rewards.
-
-    The base-height target and reward weights start from the Go2 configuration.
-    """
+    """Reward terms for the Unitree Go2W velocity-tracking environment."""
 
     base_height_l2 = RewTerm(
         func=mdp.base_height_l2,
         weight=0.0,
         params={"target_height": _GO2W_STANDING_HEIGHT},
+    )
+
+    joint_acc_wheel_l2 = RewTerm(
+        func=mdp.joint_acc_l2,
+        weight=-2.5e-9,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_foot_joint"])},
     )
 
 
@@ -79,6 +87,9 @@ class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.track_lin_vel_xy_exp.weight = 1.5
         self.rewards.track_ang_vel_z_exp.weight = 0.75
         self.rewards.dof_acc_l2.weight = -2.5e-7
+        self.rewards.dof_acc_l2.params["asset_cfg"] = SceneEntityCfg(
+            "robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]
+        )
         # base_height_l2: rough terrain, adjust target height using the height-scanner rays.
         self.rewards.base_height_l2.weight = -30.0
         self.rewards.base_height_l2.params["sensor_cfg"] = SceneEntityCfg("height_scanner")
