@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -79,12 +84,8 @@ UNITREE_GO2_CFG = ArticulationCfg(
 
 
 UNITREE_GO2W_CFG = ArticulationCfg(
-    spawn=sim_utils.UrdfFileCfg(
-        asset_path=str(ROBOT_SKILL_LAB_ASSETS_DIR / "go2w/urdf/go2w.urdf"),
-        fix_base=False,
-        merge_fixed_joints=True,
-        joint_drive=sim_utils.UrdfFileCfg.JointDriveCfg(target_type="none"),
-        ros_package_paths=[{"name": "go2w", "path": str(ROBOT_SKILL_LAB_ASSETS_DIR / "go2w")}],
+    spawn=sim_utils.UsdFileCfg(
+        usd_path=str(ROBOT_SKILL_LAB_ASSETS_DIR / "go2w/usd/go2w.usda"),
         activate_contact_sensors=True,
         rigid_props=PhysxRigidBodyCfg(
             disable_gravity=False,
