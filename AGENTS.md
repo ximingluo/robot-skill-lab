@@ -12,15 +12,27 @@ This Python 3.12 project uses `src/robot_skill_lab/`:
 Registration tests live in `tests/`; `scripts/list_envs.py` wraps the Isaac Lab CLI.
 For development workflows and usage instructions, refer to `docs/isaaclab/README.md`.
 
-## Build, Test, and Development Commands
+## Train & Play Commands
 
-Run from the repository root:
+Run from the repository root. Training generally needs only the RL library and task:
 
-- `uv sync`: install dependencies; verify editable paths in `[tool.uv.sources]` first.
-- `uv run isaaclab list_envs --show_presets`: inspect task registrations.
-- `uv run pytest`: run tests without launching simulation.
-- `uv run ruff check .` and `uv run ruff format .`: lint and format Python.
-- `uv run pre-commit run`: check staged files; hooks may modify them.
+```bash
+uv run isaaclab train \
+    --rl_library rsl_rl \
+    --task RobotSkillLab-Velocity-Rough-UnitreeGo2W
+```
+
+For play, add the Newton visualizer and use 256 environments:
+
+```bash
+uv run isaaclab play \
+    --rl_library rsl_rl \
+    --task RobotSkillLab-Velocity-Rough-UnitreeGo2W \
+    --viz newton \
+    --num_envs 256
+```
+
+Replace the task ID as needed. Use `--rl_library` to select the training framework.
 
 ## Coding Style & Naming Conventions
 
