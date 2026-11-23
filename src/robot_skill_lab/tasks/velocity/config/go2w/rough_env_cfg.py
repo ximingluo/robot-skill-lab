@@ -10,6 +10,7 @@
 
 """Configuration for the Unitree Go2W velocity-tracking environment on rough terrain."""
 
+from isaaclab.managers import CurriculumTermCfg as CurrTerm
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
@@ -17,10 +18,7 @@ from isaaclab.utils import configclass, replace
 from robot_skill_lab.assets.robots.unitree import UNITREE_GO2W_CFG
 
 from ... import mdp
-from ...velocity_env_cfg import ActionsCfg, LocomotionVelocityRoughEnvCfg, RewardsCfg
-
-# Initial base-height target copied from Go2; tune it with the wheel-leg posture.
-_GO2W_STANDING_HEIGHT = 0.4
+from ...velocity_env_cfg import ActionsCfg, CurriculumCfg, LocomotionVelocityRoughEnvCfg, RewardsCfg
 
 
 @configclass
@@ -36,11 +34,7 @@ class UnitreeGo2WActionsCfg(ActionsCfg):
 class UnitreeGo2WRewards(RewardsCfg):
     """Reward terms for the Unitree Go2W velocity-tracking environment."""
 
-    base_height_l2 = RewTerm(
-        func=mdp.base_height_l2,
-        weight=0.0,
-        params={"target_height": _GO2W_STANDING_HEIGHT},
-    )
+    alive = RewTerm(func=mdp.is_alive, weight=0.5)
 
     joint_acc_wheel_l2 = RewTerm(
         func=mdp.joint_acc_l2,
@@ -62,11 +56,33 @@ class UnitreeGo2WRewards(RewardsCfg):
 
 
 @configclass
+class UnitreeGo2WCurriculumCfg(CurriculumCfg):
+    """Curriculum terms for the Unitree Go2W velocity-tracking environment."""
+
+    ang_vel_xy_l2_weight = CurrTerm(
+        func=mdp.modify_reward_weight_half_life,
+        params={
+            "term_name": "ang_vel_xy_l2",
+            "half_life_iterations": 500,
+        },
+    )
+
+    joint_pos_penalty_weight = CurrTerm(
+        func=mdp.modify_reward_weight_half_life,
+        params={
+            "term_name": "joint_pos_penalty",
+            "half_life_iterations": 500,
+        },
+    )
+
+
+@configclass
 class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
     """Configuration for the Unitree Go2W velocity-tracking environment on rough terrain."""
 
     actions: UnitreeGo2WActionsCfg = UnitreeGo2WActionsCfg()
     rewards: UnitreeGo2WRewards = UnitreeGo2WRewards()
+    curriculum: UnitreeGo2WCurriculumCfg = UnitreeGo2WCurriculumCfg()
 
     def __post_init__(self):
         super().__post_init__()
@@ -96,16 +112,13 @@ class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.feet_air_time.params["sensor_cfg"].body_names = ".*_foot"
         self.rewards.feet_air_time.weight = 0.0
         self.rewards.undesired_contacts = None
-        self.rewards.dof_torques_l2.weight = -0.0002
+        self.rewards.dof_torques_l2.weight = -0.0001
         self.rewards.track_lin_vel_xy_exp.weight = 1.5
         self.rewards.track_ang_vel_z_exp.weight = 0.75
-        self.rewards.dof_acc_l2.weight = -2.5e-7
+        self.rewards.dof_acc_l2.weight = -1.25e-7
         self.rewards.dof_acc_l2.params["asset_cfg"] = SceneEntityCfg(
             "robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]
         )
-        # base_height_l2: rough terrain, adjust target height using the height-scanner rays.
-        self.rewards.base_height_l2.weight = -30.0
-        self.rewards.base_height_l2.params["sensor_cfg"] = SceneEntityCfg("height_scanner")
         # Keep the Go2 action-rate penalty as an initial tuning value.
         self.rewards.action_rate_l2.weight = -0.005
         # terminations

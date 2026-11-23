@@ -20,6 +20,7 @@ Go2W 的腿轮加速度分离与腿部姿态偏离惩罚借鉴
 
 | 奖励函数 | 权重 | 实现 | 说明 |
 | --- | --- | --- | --- |
+| `is_alive` | 1 | `I(not terminated)` | Go2W Rough / Flat 存活奖励，配置项 `alive` |
 | `track_lin_vel_xy_exp` | -- | `exp(-sum(err^2)/0.25)` | 追踪机身系平面速度 |
 | `track_ang_vel_z_exp` | -- | `exp(-err^2/0.25)` | 追踪机身系偏航角速度 |
 | `track_lin_vel_xy_yaw_frame_exp` | 1 | `exp(-sum(err^2)/0.25)` | 追踪航向系平面速度 |

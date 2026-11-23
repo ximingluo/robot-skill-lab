@@ -14,6 +14,7 @@ __all__ = [
     "feet_air_time_variance",
     "feet_slide",
     "joint_pos_penalty",
+    "modify_reward_weight_half_life",
     "stand_still_joint_deviation_l1",
     "terrain_levels_vel",
     "terrain_out_of_bounds",
@@ -23,7 +24,7 @@ __all__ = [
 
 from isaaclab.envs.mdp import *
 
-from .curriculums import terrain_levels_vel
+from .curriculums import modify_reward_weight_half_life, terrain_levels_vel
 from .rewards import (
     feet_air_time,
     feet_air_time_positive_biped,

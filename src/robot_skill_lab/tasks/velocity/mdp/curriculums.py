@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -12,12 +17,45 @@ from typing import TYPE_CHECKING
 
 import torch
 
-from isaaclab.managers import SceneEntityCfg
+from isaaclab.managers import CurriculumTermCfg, ManagerTermBase, SceneEntityCfg
 
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation
     from isaaclab.envs import ManagerBasedRLEnv
     from isaaclab.terrains import TerrainImporter
+
+
+class modify_reward_weight_half_life(ManagerTermBase):
+    """Approach the configured reward weight exponentially from zero.
+
+    The half-life is measured in PPO iterations of 24 environment steps each.
+    Updates use the global step counter; ``offset_iterations`` can carry resumed progress.
+    """
+
+    def __init__(self, cfg: CurriculumTermCfg, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        # preserve the configured target before applying the initial weight
+        term_name = cfg.params["term_name"]
+        self._term_cfg = env.reward_manager.get_term_cfg(term_name)
+        self._target_weight = self._term_cfg.weight
+        # init weight fron zero
+        self._term_cfg.weight = 0.0
+        env.reward_manager.set_term_cfg(term_name, self._term_cfg)
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        env_ids: Sequence[int],
+        term_name: str,
+        half_life_iterations: int,
+        offset_iterations: int = 0,
+    ) -> None:
+        # When resuming training, manually set offset_iterations to the completed training iterations.
+        iterations = env.common_step_counter / 24 + offset_iterations
+        # update weight
+        fraction = 1.0 - 2.0 ** (-iterations / half_life_iterations)
+        self._term_cfg.weight = self._target_weight * fraction
+        env.reward_manager.set_term_cfg(term_name, self._term_cfg)
 
 
 def terrain_levels_vel(
