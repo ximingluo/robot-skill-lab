@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -12,7 +17,7 @@ from isaaclab.utils import configclass, replace
 from robot_skill_lab.assets.robots.unitree import UNITREE_GO2_CFG
 
 from ... import mdp
-from ...velocity_env_cfg import LocomotionVelocityRoughEnvCfg, RewardsCfg
+from ...velocity_env_cfg import EstimationObservationsCfg, LocomotionVelocityRoughEnvCfg, RewardsCfg
 
 # UNITREE_GO2_CFG.init_state.pos is (0, 0, 0.4) -- the asset's own authored standing height.
 _GO2_STANDING_HEIGHT = 0.4
@@ -39,6 +44,7 @@ class UnitreeGo2Rewards(RewardsCfg):
 class UnitreeGo2RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
     """Configuration for the Unitree Go2 velocity-tracking environment on rough terrain."""
 
+    observations: EstimationObservationsCfg = EstimationObservationsCfg()
     rewards: UnitreeGo2Rewards = UnitreeGo2Rewards()
 
     def __post_init__(self):

@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -186,6 +191,50 @@ class ObservationsCfg:
 
     # observation groups
     policy: PolicyCfg = PolicyCfg()
+
+
+@configclass
+class EstimationObservationsCfg:
+    """Policy history, privileged critic inputs, and targets for state estimation.
+
+    Tasks opt in to these groups when using CSE, RMA, or CTS. Robot-specific
+    observation terms can be overridden by subclassing this configuration.
+    """
+
+    @configclass
+    class PolicyCfg(ObservationsCfg.PolicyCfg):
+        """Five frames of observable proprioception, commands, and previous actions."""
+
+        base_lin_vel = None
+        height_scan = None
+
+        def __post_init__(self):
+            super().__post_init__()
+            self.history_length = 5
+            self.history_order = "time"
+            self.flatten_history_dim = True
+
+    @configclass
+    class CriticCfg(ObservationsCfg.PolicyCfg):
+        """Noise-free privileged observations for the critic and teacher encoders."""
+
+        def __post_init__(self):
+            super().__post_init__()
+            self.enable_corruption = False
+
+    @configclass
+    class EstimatorTargetsCfg(ObsGroup):
+        """Noise-free base-frame linear velocity for supervision."""
+
+        base_lin_vel = ObsTerm(func=mdp.base_lin_vel)
+
+        def __post_init__(self):
+            self.enable_corruption = False
+            self.concatenate_terms = True
+
+    policy: PolicyCfg = PolicyCfg()
+    critic: CriticCfg = CriticCfg()
+    estimator_targets: EstimatorTargetsCfg = EstimatorTargetsCfg()
 
 
 @configclass
