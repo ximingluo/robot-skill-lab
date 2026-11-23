@@ -99,7 +99,7 @@ override-dependencies = [
 "torchvision" = { index = "pytorch-cu130" }
 
 [tool.uv.build-backend]
-module-name = "robot_skill_lab"
+module-name = ["robot_skill_lab", "rslab_rl"]
 
 [tool.ruff]
 line-length = 120
@@ -109,7 +109,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["robot_skill_lab"]
+known-first-party = ["robot_skill_lab", "rslab_rl"]
 section-order = [
     "future",
     "standard-library",
