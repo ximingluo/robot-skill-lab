@@ -20,6 +20,7 @@ from .rsl_rl_aux_cfg import CSECfg, CTSCfg, RMACfg
 @configclass
 class AuxiliaryActorCfg(RslRlMLPModelCfg):
     class_name = "rslab_rl.rsl_rl.actor:AuxiliaryActor"
+    history_length: int = 5
     cse: CSECfg = CSECfg()
     rma: RMACfg = RMACfg()
     cts: CTSCfg = CTSCfg()

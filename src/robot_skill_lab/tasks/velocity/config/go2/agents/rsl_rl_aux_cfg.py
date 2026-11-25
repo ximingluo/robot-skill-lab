@@ -13,6 +13,7 @@ class CSECfg:
     enabled: bool = False
     activation: str = "elu"
     input_group: str = "policy"
+    history_length: int = 5
     target_group: str = "estimator_targets"
     hidden_dims: list[int] = [128, 64]
     learning_rate: float = 1e-3
@@ -24,10 +25,11 @@ class RMACfg:
     enabled: bool = False
     activation: str = "elu"
     input_group: str = "policy"
+    history_length: int = 8
     privileged_group: str = "critic"
     latent_dim: int = 16
     encoder_hidden_dims: list[int] = [128, 64]
-    estimator_hidden_dims: list[int] = [128, 64]
+    # Teacher normalization; the TCN student always uses L2-normalized latents.
     normalize_latent: bool = True
     learning_rate: float = 1e-3
     num_epochs: int = 1
@@ -41,6 +43,7 @@ class CTSCfg:
     enabled: bool = False
     activation: str = "elu"
     input_group: str = "policy"
+    history_length: int = 5
     privileged_group: str = "critic"
     latent_dim: int = 32
     encoder_hidden_dims: list[int] = [128, 64]

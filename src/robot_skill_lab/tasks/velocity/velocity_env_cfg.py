@@ -203,16 +203,16 @@ class EstimationObservationsCfg:
 
     @configclass
     class PolicyCfg(ObservationsCfg.PolicyCfg):
-        """Five frames of observable proprioception, commands, and previous actions."""
+        """One shared eight-frame history; policy and estimators select their own windows."""
 
         base_lin_vel = None
         height_scan = None
 
         def __post_init__(self):
             super().__post_init__()
-            self.history_length = 5
+            self.history_length = 8
             self.history_order = "time"
-            self.flatten_history_dim = True
+            self.flatten_history_dim = False
 
     @configclass
     class CriticCfg(ObservationsCfg.PolicyCfg):

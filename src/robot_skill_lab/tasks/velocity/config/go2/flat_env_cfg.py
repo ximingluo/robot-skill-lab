@@ -31,6 +31,8 @@ class UnitreeGo2FlatEnvCfg(UnitreeGo2RoughEnvCfg):
         self.scene.terrain.terrain_type = "plane"
         self.scene.terrain.terrain_generator = None
         self.scene.height_scanner = None
+        # The standard Flat MLP consumes a flattened view of the same history.
+        self.observations.policy.flatten_history_dim = True
         # observations
         self.observations.policy.height_scan = None
         self.observations.critic.height_scan = None
