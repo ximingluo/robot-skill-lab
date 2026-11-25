@@ -60,6 +60,10 @@ class BaseNetwork(nn.Module):
         # conditions the policy, but PPO cannot change the estimator to improve reward.
         return self(obs).detach()
 
+    def update_normalization(self, obs):
+        """Update input statistics for networks that normalize observations."""
+        pass
+
     def configure_rollout(self, num_envs, device):
         """Override for networks that need environment-specific routing state."""
         pass

@@ -99,8 +99,11 @@ class Actor(MLPModel):
     def update_normalization(self, obs):
         # RSL-RL invokes this after all PPO epochs. Keep statistics fixed during
         # rollout and PPO so recomputed action probabilities use the same inputs.
+        # Auxiliary supervision then uses the updated statistics for the next rollout.
         if self.obs_normalization:
             self.obs_normalizer.update(self._get_policy_observations(obs))
+        for module in self.networks.values():
+            module.update_normalization(obs)
 
     def get_auxiliary_networks(self):
         return self.networks

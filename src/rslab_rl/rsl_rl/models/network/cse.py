@@ -5,18 +5,37 @@
 
 """Explicit state estimation, independent of other auxiliary networks."""
 
+from collections import OrderedDict
+
+import torch
 from torch import nn
 
-from .base import MLP, BaseNetwork
+from .base import BaseNetwork
 
 
 class CSE(BaseNetwork):
     """Regress explicit simulator states from observable history."""
 
     def __init__(self, obs, cfg):
+        from rsl_rl.modules import MLP, EmpiricalNormalization
+
         super().__init__(obs, cfg, "target_group")
         self.output_dim = self.target_dim
-        self.estimator = MLP(self.input_dim, self.output_dim, cfg["hidden_dims"], activation=cfg["activation"])
+        self.obs_normalization = cfg["obs_normalization"]
+        normalizer = EmpiricalNormalization(self.input_dim) if self.obs_normalization else nn.Identity()
+        # Keep preprocessing inside the estimator so checkpointing and policy export
+        # carry the same running statistics as training. Targets stay in physical units.
+        self.estimator = nn.Sequential(
+            OrderedDict(
+                normalizer=normalizer,
+                mlp=MLP(self.input_dim, self.output_dim, cfg["hidden_dims"], activation=cfg["activation"]),
+            )
+        )
+
+    @torch.no_grad()
+    def update_normalization(self, obs):
+        if self.obs_normalization:
+            self.estimator.normalizer.update(self.history_selector(obs[self.input_group]))
 
     def compute_loss(self, obs):
         prediction = self(obs)
