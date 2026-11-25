@@ -12,15 +12,13 @@ import torch
 from rsl_rl.models import MLPModel
 from torch import nn
 
+from .network import CSE, CTS, RMA
 from .network.base import HistorySelector
-from .network.cse import CSE
-from .network.cts import CTS
-from .network.rma import RMA
 
 NETWORK_REGISTRY = {"cse": CSE, "rma": RMA, "cts": CTS}
 
 
-class AuxiliaryActor(MLPModel):
+class Actor(MLPModel):
     """Concatenate observable inputs and independently computed auxiliary features."""
 
     def __init__(
@@ -118,24 +116,12 @@ class AuxiliaryActor(MLPModel):
         return exported
 
 
-class EstimatorWrapper(nn.Module):
-    """Apply an inference module to its slice of the packed export tensor."""
-
-    def __init__(self, module, input_start, input_end):
-        super().__init__()
-        self.estimator = copy.deepcopy(module)
-        self.input_start = input_start
-        self.input_end = input_end
-
-    def forward(self, obs: torch.Tensor) -> torch.Tensor:
-        inputs = obs[:, self.input_start : self.input_end]
-        return self.estimator(inputs)
-
-
 class PolicyExporter(nn.Module):
     """Deterministic policy graph shared by TorchScript and ONNX export."""
 
     is_recurrent = False
+    policy_slices: list[tuple[int, int]]
+    estimator_slices: list[tuple[int, int]]
 
     def __init__(self, model):
         super().__init__()
@@ -156,21 +142,28 @@ class PolicyExporter(nn.Module):
             offsets[group] = (self.input_size, self.input_size + size)
             self.input_size += size
 
-        self.policy_inputs = nn.ModuleList(
-            EstimatorWrapper(model.history_selectors[group], *offsets[group]) for group in model.obs_groups
-        )
+        self.policy_inputs = nn.ModuleList(copy.deepcopy(model.history_selectors[group]) for group in model.obs_groups)
+        self.policy_slices = [offsets[group] for group in model.obs_groups]
+        self.estimator_slices = []
         estimators = []
         for module in model.get_auxiliary_networks().values():
-            start, end = offsets[module.input_group]
-            estimators.append(EstimatorWrapper(nn.Sequential(module.history_selector, module.estimator), start, end))
+            self.estimator_slices.append(offsets[module.input_group])
+            estimators.append(copy.deepcopy(nn.Sequential(module.history_selector, module.estimator)))
         return nn.ModuleList(estimators)
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
         # Reproduce the actor input using observable predictions only.
-        policy_obs = torch.cat([selector(obs) for selector in self.policy_inputs], dim=-1)
+        # Iterate ModuleLists directly so TorchScript can resolve each module;
+        # use the same index to retrieve its slice of the packed observations.
+        policy_inputs = []
+        for index, selector in enumerate(self.policy_inputs):
+            start, end = self.policy_slices[index]
+            policy_inputs.append(selector(obs[:, start:end]))
+        policy_obs = torch.cat(policy_inputs, dim=-1)
         parts = [self.obs_normalizer(policy_obs)]
-        for estimator in self.estimators:
-            parts.append(estimator(obs))
+        for index, estimator in enumerate(self.estimators):
+            start, end = self.estimator_slices[index]
+            parts.append(estimator(obs[:, start:end]))
 
         # Convert policy output to deterministic deployment actions.
         latent = torch.cat(parts, dim=-1)

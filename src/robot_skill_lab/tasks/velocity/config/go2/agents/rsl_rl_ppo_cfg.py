@@ -18,8 +18,8 @@ from .rsl_rl_aux_cfg import CSECfg, CTSCfg, RMACfg
 
 
 @configclass
-class AuxiliaryActorCfg(RslRlMLPModelCfg):
-    class_name = "rslab_rl.rsl_rl.actor:AuxiliaryActor"
+class ActorCfg(RslRlMLPModelCfg):
+    class_name = "rslab_rl.rsl_rl.models.actor:Actor"
     history_length: int = 5
     cse: CSECfg = CSECfg()
     rma: RMACfg = RMACfg()
@@ -66,7 +66,7 @@ class UnitreeGo2PPORunnerCfg(RslRlOnPolicyRunnerCfg):
 class UnitreeGo2RoughPPORunnerCfg(UnitreeGo2PPORunnerCfg):
     # All modules off: blind history PPO baseline with a privileged critic.
     obs_groups = {"actor": ["policy"], "critic": ["critic"]}
-    actor = AuxiliaryActorCfg(
+    actor = ActorCfg(
         hidden_dims=[512, 256, 128],
         activation="elu",
         obs_normalization=False,
@@ -77,7 +77,7 @@ class UnitreeGo2RoughPPORunnerCfg(UnitreeGo2PPORunnerCfg):
         super().__post_init__()
 
         # Keep the shared PPO settings; only select the auxiliary training implementation.
-        self.algorithm.class_name = "rslab_rl.rsl_rl.ppo:AuxiliaryPPO"
+        self.algorithm.class_name = "rslab_rl.rsl_rl.algorithms.ppo:PPO"
 
 
 @configclass

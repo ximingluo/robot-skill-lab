@@ -8,14 +8,14 @@
 from itertools import chain
 
 import torch
-from rsl_rl.algorithms import PPO
+from rsl_rl.algorithms import PPO as BasePPO
 from rsl_rl.utils import resolve_optimizer
 from torch import nn
 
-from .actor import NETWORK_REGISTRY
+from ..models.actor import NETWORK_REGISTRY
 
 
-class AuxiliaryPPO(PPO):
+class PPO(BasePPO):
     """Run upstream PPO, then supervised updates for each mounted network."""
 
     @staticmethod
@@ -23,8 +23,8 @@ class AuxiliaryPPO(PPO):
         # RolloutStorage allocates tensors from the initial observation schema.
         # Declare routing-mask fields here so they are stored with each transition
         # and remain aligned with observations when PPO shuffles mini-batches.
-        obs = AuxiliaryPPO._add_routing_fields(obs, env.num_envs, cfg["actor"], device)
-        return PPO.construct_algorithm(obs, env, cfg, device)
+        obs = PPO._add_routing_fields(obs, env.num_envs, cfg["actor"], device)
+        return BasePPO.construct_algorithm(obs, env, cfg, device)
 
     @staticmethod
     def _add_routing_fields(obs, num_envs, actor_cfg, device):

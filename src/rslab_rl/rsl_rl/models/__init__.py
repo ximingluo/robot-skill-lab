@@ -3,4 +3,4 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Independent auxiliary networks mounted by the policy."""
+"""Policy models and auxiliary networks."""
