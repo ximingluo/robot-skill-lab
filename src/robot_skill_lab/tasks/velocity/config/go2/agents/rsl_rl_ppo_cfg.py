@@ -21,6 +21,7 @@ from .rsl_rl_aux_cfg import CSECfg, CTSCfg, RMACfg
 class ActorCfg(RslRlMLPModelCfg):
     class_name = "rslab_rl.rsl_rl.models.actor:Actor"
     history_length: int = 5
+    input_branches: dict = {}
     cse: CSECfg = CSECfg()
     rma: RMACfg = RMACfg()
     cts: CTSCfg = CTSCfg()
