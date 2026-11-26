@@ -9,8 +9,9 @@ import copy
 import math
 
 import torch
-from rsl_rl.modules import MLP
 from torch import nn
+
+from ..modules.mlp import LatentEncoder
 
 
 class HistorySelector(nn.Module):
@@ -83,51 +84,6 @@ class BaseNetwork(nn.Module):
     def select_training_observations(self, obs):
         """Use all rollout samples unless a network selects a supervised subset."""
         return obs
-
-
-class LatentEncoder(nn.Module):
-    """MLP encoder with optional L2 normalization of each latent vector."""
-
-    def __init__(self, input_dim, latent_dim, hidden_dims, activation, normalize):
-        super().__init__()
-        self.mlp = MLP(input_dim, latent_dim, hidden_dims, activation)
-        self.normalize = normalize
-
-    def forward(self, inputs):
-        latent = self.mlp(inputs)
-
-        # Normalize over features, independently for each sample (unit hypersphere).
-        if self.normalize:
-            latent = nn.functional.normalize(latent, dim=-1)
-        return latent
-
-
-class TCNEncoder(nn.Module):
-    """Encode history with a fixed per-frame MLP and three temporal convolutions."""
-
-    def __init__(self, frame_dim, history_length, latent_dim):
-        super().__init__()
-        self.frame_dim = frame_dim
-        self.history_length = history_length
-        self.frame_encoder = MLP(frame_dim, 32, [128], "elu")
-
-        # Three valid convolutions (kernel 3, stride 1) reduce time by six frames:
-        # the shared 8-frame history becomes 8 -> 6 -> 4 -> 2.
-        self.temporal_encoder = nn.Sequential(
-            nn.Conv1d(32, 32, kernel_size=3),
-            nn.ELU(),
-            nn.Conv1d(32, 32, kernel_size=3),
-            nn.ELU(),
-            nn.Conv1d(32, 32, kernel_size=3),
-            nn.ELU(),
-        )
-        self.projection = nn.Linear(32 * (history_length - 6), latent_dim)
-
-    def forward(self, inputs):
-        frames = inputs.reshape(-1, self.history_length, self.frame_dim)
-        features = self.frame_encoder(frames).transpose(1, 2)
-        latent = self.projection(self.temporal_encoder(features).flatten(1))
-        return nn.functional.normalize(latent, dim=-1)
 
 
 class TeacherStudentNetwork(BaseNetwork):

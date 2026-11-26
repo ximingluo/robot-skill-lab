@@ -12,8 +12,10 @@ import torch
 from rsl_rl.models import MLPModel
 from torch import nn
 
-from .network import CSE, CTS, RMA
-from .network.base import HistorySelector
+from .base import HistorySelector
+from .cse import CSE
+from .cts import CTS
+from .rma import RMA
 
 NETWORK_REGISTRY = {"cse": CSE, "rma": RMA, "cts": CTS}
 

@@ -9,7 +9,8 @@ Student supervision starts immediately; policy PPO continues after switching to
 student input. This is a concurrent variant, not original frozen-policy RMA.
 """
 
-from .base import TCNEncoder, TeacherStudentNetwork
+from ..modules.tcn import TCNEncoder
+from .base import TeacherStudentNetwork
 
 
 class RMA(TeacherStudentNetwork):
