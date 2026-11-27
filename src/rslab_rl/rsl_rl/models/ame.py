@@ -11,9 +11,9 @@ from torch import nn
 
 
 class AMEEncoder(nn.Module):
-    """Encode a robot-frame XYZ grid using proprioception as the attention query."""
+    """Encode a base-yaw-frame XYZ grid using proprioception as the attention query."""
 
-    def __init__(self, proprio_dim, output_dim=64, embed_dim=64, num_heads=4, activation="elu"):
+    def __init__(self, proprio_dim, output_dim=64, embed_dim=64, num_heads=16, activation="elu"):
         super().__init__()
         # Preserve one token per map cell. XYZ carries explicit spatial information;
         # the convolution contributes local geometry without downsampling footholds.

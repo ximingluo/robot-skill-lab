@@ -13,6 +13,7 @@ from rsl_rl.utils import resolve_optimizer
 from torch import nn
 
 from ..models.actor import NETWORK_REGISTRY
+from ..models.critic import Critic
 
 
 class PPO(BasePPO):
@@ -37,6 +38,9 @@ class PPO(BasePPO):
         return obs
 
     def __init__(self, actor, critic, storage, optimizer="adam", **kwargs):
+        if isinstance(critic, Critic):
+            critic.share_encoders(actor)
+
         # Keep upstream PPO responsible for storage, critic, and policy optimization.
         super().__init__(actor, critic, storage, optimizer=optimizer, **kwargs)
 

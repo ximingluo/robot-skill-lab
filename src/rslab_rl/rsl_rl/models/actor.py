@@ -31,7 +31,7 @@ class Actor(MLPModel):
     (default: 64), and encoder-specific arguments. Omit branches or pass an empty
     mapping for a proprioceptive policy without additional input encoders.
     ``obs_groups[obs_set]`` selects proprioception independently. Terrain branches
-    consume current robot-frame XYZ grids shaped [batch, height, width, 3].
+    consume current base-yaw-frame XYZ grids shaped [batch, height, width, 3].
     """
 
     def __init__(

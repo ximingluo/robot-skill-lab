@@ -34,7 +34,7 @@ class UnitreeGo2VisionEnvCfg(UnitreeGo2RoughEnvCfg):
     """Reuse Rough dynamics and rewards; expose the existing scan as a spatial map.
 
     Map extent and resolution remain controlled by scene.height_scanner.pattern_cfg.
-    Its default 1.6 x 1.0 m grid at 0.1 m spacing yields [11, 17, 3] XYZ points.
+    Its default 1.6 x 1.0 m grid at 0.1 m spacing yields [11, 17, 3] XYZ points in the base-yaw frame.
     """
 
     observations: VisionObservationsCfg = VisionObservationsCfg()

@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 class TerrainMap(ManagerTermBase):
-    """Return a finite ray-cast grid in the base frame, in meters.
+    """Return a finite ray-cast grid in the base-yaw frame, in meters.
 
     Missing cells use the nearest valid height. If all rays miss, use a plane
     at the robot's nominal standing height below the base.
@@ -59,6 +59,5 @@ class TerrainMap(ManagerTermBase):
         safe_hits_w[invalid_env_ids, :, 2] = torch.where(
             valid_neighbors, safe_hits_w[invalid_env_ids, :, 2], nearest_heights
         )
-        base_quat = robot.data.root_quat_w.torch[:, None, :].expand(-1, ray_hits_w.shape[1], -1)
-        points_b = quat_apply_inverse(base_quat, safe_hits_w - root_pos_w)
-        return points_b.reshape(env.num_envs, *self.grid_shape, 3)
+        points_yaw = quat_apply_inverse(base_yaw_quat, safe_hits_w - root_pos_w)
+        return points_yaw.reshape(env.num_envs, *self.grid_shape, 3)
