@@ -28,8 +28,6 @@ class UnitreeGo2VisionPPORunnerCfg(UnitreeGo2RoughPPORunnerCfg):
 
     def __post_init__(self):
         super().__post_init__()
-        # Shared 16-head attention needs smaller mini-batches on 24 GB GPUs.
-        self.algorithm.num_mini_batches = 8
         # Keep only shared encoder arguments here so changing type needs no cleanup
         # of arguments specific to another architecture. Constructors supply defaults.
         self.actor.input_branches = {
