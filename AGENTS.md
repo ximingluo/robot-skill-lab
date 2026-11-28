@@ -2,12 +2,19 @@
 
 ## Project Structure & Module Organization
 
-This Python 3.12 project uses `src/robot_skill_lab/`:
+This Python 3.12 project separates task definitions from reinforcement learning extensions.
+`src/robot_skill_lab/` contains:
 
 - `tasks/`: environments, shared MDP terms, robot configurations, and Gym registrations.
   Current velocity tasks use manager-based environments and RSL-RL training configurations.
 - `assets/`: robot configurations, local model files, and upstream licenses. When adding
   robots, keep the runtime exports and their corresponding type stubs consistent.
+
+`src/rslab_rl/` contains extensions to RSL-RL, organized under `rsl_rl/`:
+
+- `algorithms/`: PPO extensions and the two-stage RMA training algorithm.
+- `models/`: actor and critic models, CSE/RMA/CTS auxiliary networks, and the AME terrain encoder.
+- `modules/`: reusable MLP, CNN, and temporal convolution building blocks.
 
 Registration tests live in `tests/`; `scripts/list_envs.py` wraps the Isaac Lab CLI.
 For development workflows and usage instructions, refer to `docs/isaaclab/README.md`.
@@ -36,8 +43,11 @@ Replace the task ID as needed. Use `--rl_library` to select the training framewo
 
 ## Coding Style & Naming Conventions
 
-- Use four-space indentation.
-- Use snake_case for functions/modules and PascalCase for classes.
+- Use established industry terminology for class, function, and variable names. Briefly inspect the relevant
+  libraries' directory structure and naming conventions, and align with them.
+- Match comment detail to information density: explain non-obvious reasoning or logical jumps across multiple
+  lines; label routine code blocks with one or two meaningful words when useful. State the core idea directly,
+  rather than narrating obvious code or adding mechanical comments.
 - Follow Ruff's 120-character line limit.
 - Prefer explicit code and minimal abstractions.
 - Follow Isaac Lab source conventions for all naming, comments, file organization, and architectural structure.
