@@ -38,8 +38,17 @@ class Critic(MLPModel):
         actor = self._actor_ref() if self._actor_ref is not None else None
         if actor is None:
             raise RuntimeError("Critic must share encoders with an actor before its first forward pass.")
-        # Use the same observable query as the actor; privileged inputs only enter
-        # the value head, so shared attention cannot depend on privileged state.
-        proprioception = actor.obs_normalizer(actor._get_policy_observations(obs))
-        terrain_features = actor._encode_observations(obs, proprioception)
+        # Actor and critic share this graph, so both losses train the encoder.
+        cached = actor.encoder_cache
+        # Consume once: a later critic call must not reuse features from before
+        # an optimizer step. The local reference keeps this forward's graph alive.
+        actor.clear_encoder_cache()
+        if cached is not None and cached[0] is obs:
+            terrain_features = cached[1]
+        else:
+            # At rollout end, GAE needs V(next_obs) without an actor forward on
+            # next_obs. This path must encode it using the same observable query
+            # as the actor; privileged inputs only enter the value head.
+            proprioception = actor.obs_normalizer(actor._get_policy_observations(obs))
+            terrain_features = actor._encode_observations(obs, proprioception)
         return torch.cat([privileged_features, *terrain_features], dim=-1)

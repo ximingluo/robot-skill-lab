@@ -67,6 +67,8 @@ class Actor(MLPModel):
         # ModuleDict registers auxiliary parameters for .to(), train/eval, and state_dict().
         super().__init__(obs, obs_groups, obs_set, output_dim, activation=activation, **kwargs)
         self.networks = nn.ModuleDict(networks)
+        # Cache (observations, terrain features) for the next critic forward.
+        self.encoder_cache = None
 
         # Record the observable input layout used when exporting the whole policy.
         self._configure_export_inputs(obs)
@@ -143,6 +145,9 @@ class Actor(MLPModel):
     def _get_policy_observations(self, obs):
         return torch.cat([self.history_selectors[name](obs[name]) for name in self.obs_groups], dim=-1)
 
+    def clear_encoder_cache(self):
+        self.encoder_cache = None
+
     def _get_latent_dim(self):
         return (
             self.obs_dim
@@ -151,13 +156,17 @@ class Actor(MLPModel):
         )
 
     def get_latent(self, obs, masks=None, hidden_state=None):
+        # Release unconsumed features before building the next graph.
+        self.clear_encoder_cache()
         # Upstream observation normalization applies only to the actor's own inputs.
         actor_features = self.obs_normalizer(self._get_policy_observations(obs))
         parts = [actor_features]
 
         # Map features remain on the PPO gradient path; auxiliary supervision does
         # not own this encoder. AME queries use only normalized proprioception.
-        parts.extend(self._encode_observations(obs, actor_features))
+        encoder_features = self._encode_observations(obs, actor_features)
+        parts.extend(encoder_features)
+        self.encoder_cache = (obs, encoder_features)
 
         # Teacher features retain PPO gradients; estimated features stop them.
         # Each network implements that boundary in get_policy_features().
@@ -167,6 +176,8 @@ class Actor(MLPModel):
         return torch.cat(parts, dim=-1)
 
     def update_normalization(self, obs):
+        # Cached features become stale when normalization statistics change.
+        self.clear_encoder_cache()
         # RSL-RL invokes this after all PPO epochs. Keep statistics fixed during
         # rollout and PPO so recomputed action probabilities use the same inputs.
         # Auxiliary supervision then uses the updated statistics for the next rollout.
