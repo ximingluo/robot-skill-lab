@@ -34,9 +34,9 @@ class RMACfg:
     normalize_latent: bool = True
     learning_rate: float = 1e-3
     num_epochs: int = 1
-    # Both encoders learn from iteration zero. After this many PPO updates,
-    # the policy uses student latents and continues PPO; the teacher is fixed.
-    teacher_iterations: int = 500
+    # Teacher-only PPO updates. Remaining runner iterations train only the adapter
+    # on fresh rollouts, with the policy, teacher, and normalization statistics fixed.
+    teacher_iterations: int = 1500
 
 
 @configclass

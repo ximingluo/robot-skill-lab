@@ -3,22 +3,18 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Latent adaptation with its own teacher/student networks and input schedule.
-
-Student supervision starts immediately; policy PPO continues after switching to
-student input. This is a concurrent variant, not original frozen-policy RMA.
-"""
+"""Two-stage RMA: privileged policy learning followed by frozen-policy adaptation."""
 
 from ..modules.tcn import TCNEncoder
 from .base import TeacherStudentNetwork
 
 
 class RMA(TeacherStudentNetwork):
-    """Switch the policy from privileged to estimated latents after a PPO warm-up."""
+    """Train the teacher first, then fit a history estimator with the policy frozen."""
 
     def __init__(self, obs, cfg):
         super().__init__(obs, cfg)
-        self.iteration = 0
+        self.use_teacher = True
 
     def _build_estimator(self, cfg):
         return TCNEncoder(
@@ -27,16 +23,12 @@ class RMA(TeacherStudentNetwork):
             latent_dim=self.output_dim,
         )
 
-    def set_iteration(self, iteration):
-        self.iteration = iteration
-
     def get_policy_features(self, obs):
-        # iteration counts completed PPO updates. During warm-up, policy gradients
-        # train the privileged encoder while the student learns by supervised regression.
-        if self.training and self.iteration < self.cfg["teacher_iterations"]:
+        # Phase one trains the policy and privileged encoder, without fitting the TCN.
+        if self.training and self.use_teacher:
             return self.encode_privileged(obs)
 
-        # After the switch, PPO continues training the policy on student latents.
-        # The teacher loses its PPO gradient path but remains the supervision target.
-        # eval() always takes this observable-only branch, regardless of iteration.
+        # Phase two collects fresh trajectories using estimated latents and a frozen
+        # policy. The fixed teacher supplies targets at these student-visited states.
+        # Deployment also uses this observable-only path.
         return self(obs).detach()

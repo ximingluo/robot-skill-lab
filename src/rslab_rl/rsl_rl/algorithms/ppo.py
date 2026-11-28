@@ -158,7 +158,7 @@ class PPO(BasePPO):
 
         # Network weights already reside in the actor state_dict. Save separate
         # optimizer states and the completed-update count used by input schedules.
-        # This count tracks PPO updates, not simulator steps or supervised epochs.
+        # This count tracks rollout/update cycles, not simulator steps or supervised epochs.
         saved["auxiliary_updates"] = self.completed_updates
         saved["auxiliary_optimizers"] = {name: opt.state_dict() for name, opt in self.auxiliary_optimizers.items()}
         return saved

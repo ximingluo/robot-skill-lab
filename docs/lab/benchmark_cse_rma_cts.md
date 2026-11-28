@@ -47,6 +47,8 @@ uv run isaaclab train \
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --max_iterations 2000 \
+    agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
     agent.run_name=rma \
     agent.actor.rma.enabled=true
@@ -69,6 +71,8 @@ uv run isaaclab train \
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --max_iterations 2000 \
+    agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
     agent.run_name=cse_rma \
     agent.actor.cse.enabled=true \
@@ -93,6 +97,8 @@ uv run isaaclab train \
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --max_iterations 2000 \
+    agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
     agent.run_name=rma_cts \
     agent.actor.rma.enabled=true \
@@ -105,6 +111,8 @@ uv run isaaclab train \
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --max_iterations 2000 \
+    agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
     agent.run_name=cse_rma_cts \
     agent.actor.cse.enabled=true \
