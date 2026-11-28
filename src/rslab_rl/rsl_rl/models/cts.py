@@ -24,8 +24,13 @@ class CTS(TeacherStudentNetwork):
 
     def configure_rollout(self, num_envs, device):
         num_teachers = int(num_envs * self.cfg["teacher_fraction"])
-        # Fixed environment assignment; [num_envs, 1] broadcasts over latent features.
-        self.teacher_mask = (torch.arange(num_envs, device=device) < num_teachers).unsqueeze(-1)
+        num_students = num_envs - num_teachers
+
+        # Spread students across contiguous terrain ranges so both paths see each
+        # terrain type. Select the last environment in each evenly spaced interval.
+        student_env_ids = torch.linspace(0, num_envs, num_students + 1, device=device)[1:].long() - 1
+        self.teacher_mask = torch.ones(num_envs, 1, device=device, dtype=torch.bool)
+        self.teacher_mask[student_env_ids] = False
 
     def prepare_observations(self, obs):
         # Store group identity with each transition. Mini-batch position cannot be
