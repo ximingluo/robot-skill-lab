@@ -33,5 +33,5 @@ class UnitreeGo2VisionPPORunnerCfg(UnitreeGo2RoughPPORunnerCfg):
         # Keep only shared encoder arguments here so changing type needs no cleanup
         # of arguments specific to another architecture. Constructors supply defaults.
         self.actor.input_branches = {
-            "terrain": {"type": "ame", "obs_group": "terrain", "output_dim": 64},
+            "terrain": {"type": "ame", "output_dim": 64},
         }

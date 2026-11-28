@@ -9,7 +9,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 __all__ = [
-    "TerrainMap",
+    "HeightMap",
     "feet_air_time",
     "feet_air_time_positive_biped",
     "feet_air_time_variance",
@@ -26,7 +26,7 @@ __all__ = [
 from isaaclab.envs.mdp import *
 
 from .curriculums import modify_reward_weight_half_life, terrain_levels_vel
-from .observations import TerrainMap
+from .observations import HeightMap
 from .rewards import (
     feet_air_time,
     feet_air_time_positive_biped,

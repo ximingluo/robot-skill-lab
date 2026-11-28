@@ -10,25 +10,19 @@ from typing import TYPE_CHECKING
 import torch
 
 from isaaclab.managers import ManagerTermBase, ObservationTermCfg, SceneEntityCfg
-from isaaclab.utils.math import quat_apply, quat_apply_inverse, yaw_quat
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
 
 
-class TerrainMap(ManagerTermBase):
-    """Return a finite ray-cast grid in the base-yaw frame, in meters.
-
-    Missing cells use the nearest valid height. If all rays miss, use a plane
-    at the robot's nominal standing height below the base.
-    """
+class HeightMap(ManagerTermBase):
+    """Return centered relative heights, optionally with base-yaw XY coordinates."""
 
     def __init__(self, cfg: ObservationTermCfg, env: "ManagerBasedRLEnv"):
         super().__init__(cfg, env)
         sensor = env.scene.sensors[cfg.params["sensor_cfg"].name]
         pattern = sensor.cfg.pattern_cfg
         ray_starts, _ = pattern.func(pattern, env.device)
-        self.sample_distances = torch.cdist(ray_starts[:, :2], ray_starts[:, :2])
         num_x = ray_starts[:, 0].unique().numel()
         num_y = ray_starts[:, 1].unique().numel()
         # Match the sensor's flattening order, including non-square grids.
@@ -39,25 +33,28 @@ class TerrainMap(ManagerTermBase):
         env: "ManagerBasedRLEnv",
         sensor_cfg: SceneEntityCfg,
         asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+        height_offset: float = 0.5,
+        include_xy: bool = False,
     ) -> torch.Tensor:
         sensor = env.scene.sensors[sensor_cfg.name]
         robot = env.scene[asset_cfg.name]
-        ray_hits_w = sensor.data.ray_hits_w.torch
-        valid_hits = torch.isfinite(ray_hits_w).all(dim=-1)
-        root_pos_w = robot.data.root_pos_w.torch[:, None, :]
-        # Fill missing world-frame hits before rotating: operations on inf yield NaN.
-        base_yaw_quat = yaw_quat(robot.data.root_quat_w.torch)[:, None, :].expand(-1, ray_hits_w.shape[1], -1)
-        ray_starts_w = quat_apply(base_yaw_quat, sensor.ray_starts.torch) + sensor.data.pos_w.torch[:, None, :]
-        safe_hits_w = torch.where(valid_hits[..., None], ray_hits_w, ray_starts_w)
-        invalid_env_ids = (~valid_hits.all(dim=1)).nonzero(as_tuple=False).flatten()
-        valid_neighbors = valid_hits[invalid_env_ids]
-        distances = self.sample_distances[None].expand(invalid_env_ids.numel(), -1, -1)
-        nearest_indices = distances.masked_fill(~valid_neighbors[:, None, :], torch.inf).argmin(dim=-1)
-        nearest_heights = safe_hits_w[invalid_env_ids, :, 2].gather(1, nearest_indices)
-        fallback_height = root_pos_w[invalid_env_ids, 0, 2:3] - robot.cfg.init_state.pos[2]
-        nearest_heights = torch.where(valid_neighbors.any(dim=1, keepdim=True), nearest_heights, fallback_height)
-        safe_hits_w[invalid_env_ids, :, 2] = torch.where(
-            valid_neighbors, safe_hits_w[invalid_env_ids, :, 2], nearest_heights
-        )
-        points_yaw = quat_apply_inverse(base_yaw_quat, safe_hits_w - root_pos_w)
-        return points_yaw.reshape(env.num_envs, *self.grid_shape, 3)
+
+        # The yaw-aligned grid already defines each cell's XY position. Retain only
+        # vertical clearance relative to the base, independent of world elevation.
+        # Use the base height explicitly: the ray origins are offset far above it.
+        base_height = robot.data.root_pos_w.torch[:, 2:3]
+        terrain_height = sensor.data.ray_hits_w.torch[..., 2]
+        relative_heights = base_height - terrain_height - height_offset
+
+        # Match the reference height-scan convention: sanitize missing hits, then
+        # clip the centered clearance to a bounded range in meters.
+        relative_heights = torch.nan_to_num(relative_heights, nan=0.0, posinf=1.0, neginf=-1.0)
+        relative_heights = relative_heights.clamp(-1.0, 1.0)
+        height_map = relative_heights.reshape(env.num_envs, *self.grid_shape, 1)
+        if not include_xy:
+            return height_map
+
+        # Vertical rays on a yaw-aligned grid keep their local XY coordinates,
+        # including when they miss the terrain.
+        local_xy = sensor.ray_starts.torch[..., :2].reshape(env.num_envs, *self.grid_shape, 2)
+        return torch.cat((local_xy, height_map), dim=-1)

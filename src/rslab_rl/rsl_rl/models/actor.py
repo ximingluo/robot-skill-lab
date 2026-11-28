@@ -21,17 +21,18 @@ from .cts import CTS
 from .rma import RMA
 
 NETWORK_REGISTRY = {"cse": CSE, "rma": RMA, "cts": CTS}
+ENCODER_OBS_GROUPS = {"mlp": "height_map", "cnn": "height_map", "ame": "terrain"}
 
 
 class Actor(MLPModel):
     """Fuse proprioception, terrain features, and independent auxiliary estimates.
 
     ``input_branches`` maps branch names to encoder configurations. Each entry
-    specifies ``type`` (mlp/cnn/ame), a required ``obs_group``, ``output_dim``
+    specifies ``type`` (mlp/cnn/ame), an optional ``obs_group``, ``output_dim``
     (default: 64), and encoder-specific arguments. Omit branches or pass an empty
     mapping for a proprioceptive policy without additional input encoders.
     ``obs_groups[obs_set]`` selects proprioception independently. Terrain branches
-    consume current base-yaw-frame XYZ grids shaped [batch, height, width, 3].
+    consume height grids for MLP/CNN or XY-height grids for AME.
     """
 
     def __init__(
@@ -52,6 +53,11 @@ class Actor(MLPModel):
         # Create networks locally to obtain their output sizes before that call;
         # assigning them to self must wait until nn.Module has been initialized.
         self.input_configs = {name: {"activation": activation, **cfg} for name, cfg in (input_branches or {}).items()}
+        # Resolve after CLI overrides, before model sizing and export layout are built.
+        # Explicit observation groups remain available for custom input branches.
+        for cfg in self.input_configs.values():
+            if "obs_group" not in cfg:
+                cfg["obs_group"] = ENCODER_OBS_GROUPS[cfg["type"]]
 
         self.history_length = history_length
         configs = {"cse": cse, "rma": rma, "cts": cts}
