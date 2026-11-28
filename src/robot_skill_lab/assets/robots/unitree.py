@@ -21,13 +21,13 @@ Reference: https://github.com/unitreerobotics/unitree_ros
 """
 
 import isaaclab.sim as sim_utils
-from isaaclab.actuators import DCMotorCfg, ImplicitActuatorCfg
 from isaaclab.assets.articulation import ArticulationCfg
 from isaaclab.utils import clone
 from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 from isaaclab_physx.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg
 
+from robot_skill_lab.actuators.pace_actuator_cfg import PaceDCMotorCfg
 from robot_skill_lab.assets import ROBOT_SKILL_LAB_ASSETS_DIR
 
 ##
@@ -67,7 +67,7 @@ UNITREE_GO2_CFG = ArticulationCfg(
     ),
     soft_joint_pos_limit_factor=0.9,
     actuators={
-        "base_legs": DCMotorCfg(
+        "base_legs": PaceDCMotorCfg(
             joint_names_expr=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"],
             # the calf sits behind an extra 1.92:1 knee reduction, so its joint-side torque is
             # higher and its joint-side speed lower than the hip and thigh. Values match ``go2.usd``.
@@ -117,7 +117,7 @@ UNITREE_GO2W_CFG = ArticulationCfg(
     ),
     soft_joint_pos_limit_factor=0.9,
     actuators={
-        "base_legs": DCMotorCfg(
+        "base_legs": PaceDCMotorCfg(
             joint_names_expr=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"],
             # Joint effort and velocity limits follow the official Go2W URDF.
             actuator_effort_limit={".*_hip_joint": 23.7, ".*_thigh_joint": 23.7, ".*_calf_joint": 35.55},
@@ -127,7 +127,7 @@ UNITREE_GO2W_CFG = ArticulationCfg(
             damping=0.5,
             friction=0.0,
         ),
-        "wheels": DCMotorCfg(
+        "wheels": PaceDCMotorCfg(
             joint_names_expr=[".*_foot_joint"],
             actuator_effort_limit=23.7,
             saturation_effort=23.7,
@@ -181,7 +181,7 @@ G1_CFG = ArticulationCfg(
     ),
     soft_joint_pos_limit_factor=0.9,
     actuators={
-        "legs": ImplicitActuatorCfg(
+        "legs": PaceDCMotorCfg(
             joint_names_expr=[
                 ".*_hip_yaw_joint",
                 ".*_hip_roll_joint",
@@ -190,6 +190,10 @@ G1_CFG = ArticulationCfg(
                 "torso_joint",
             ],
             joint_effort_limit=300,
+            actuator_effort_limit=300.0,
+            saturation_effort=300.0,
+            # Preserve the original torque cap without assuming a motor torque-speed curve.
+            actuator_velocity_limit=float("inf"),
             stiffness={
                 ".*_hip_yaw_joint": 150.0,
                 ".*_hip_roll_joint": 150.0,
@@ -210,14 +214,17 @@ G1_CFG = ArticulationCfg(
                 "torso_joint": 0.01,
             },
         ),
-        "feet": ImplicitActuatorCfg(
+        "feet": PaceDCMotorCfg(
             joint_effort_limit=20,
+            actuator_effort_limit=20.0,
+            saturation_effort=20.0,
+            actuator_velocity_limit=float("inf"),
             joint_names_expr=[".*_ankle_pitch_joint", ".*_ankle_roll_joint"],
             stiffness=20.0,
             damping=2.0,
             armature=0.01,
         ),
-        "arms": ImplicitActuatorCfg(
+        "arms": PaceDCMotorCfg(
             joint_names_expr=[
                 ".*_shoulder_pitch_joint",
                 ".*_shoulder_roll_joint",
@@ -233,6 +240,10 @@ G1_CFG = ArticulationCfg(
                 ".*_two_joint",
             ],
             joint_effort_limit=300,
+            actuator_effort_limit=300.0,
+            saturation_effort=300.0,
+            # Preserve the original torque cap without assuming a motor torque-speed curve.
+            actuator_velocity_limit=float("inf"),
             stiffness=40.0,
             damping=10.0,
             armature={

@@ -87,9 +87,6 @@ class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
     def __post_init__(self):
         super().__post_init__()
 
-        # simulation
-        # execute the DC motor actuators through the backend-native path
-        self.sim.use_newton_actuators = True
         # scene
         self.scene.robot = replace(UNITREE_GO2W_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/Geometry/base"

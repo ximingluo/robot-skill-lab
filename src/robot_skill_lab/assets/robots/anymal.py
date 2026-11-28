@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -13,24 +18,26 @@ Reference: https://www.anybotics.com/anymal
 """
 
 import isaaclab.sim as sim_utils
-from isaaclab.actuators import ActuatorNetLSTMCfg
 from isaaclab.assets.articulation import ArticulationCfg
 from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 from isaaclab_physx.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg
 
+from robot_skill_lab.actuators.pace_actuator_cfg import PaceDCMotorCfg
+
 ##
 # Configuration - Actuators.
 ##
 
-ANYDRIVE_3_LSTM_ACTUATOR_CFG = ActuatorNetLSTMCfg(
+ANYDRIVE_3_PACE_ACTUATOR_CFG = PaceDCMotorCfg(
     joint_names_expr=[".*HAA", ".*HFE", ".*KFE"],
-    network_file=f"{ISAACLAB_NUCLEUS_DIR}/ActuatorNets/ANYbotics/anydrive_3_lstm_jit.pt",
     saturation_effort=120.0,
     actuator_effort_limit=80.0,
     actuator_velocity_limit=7.5,
+    stiffness={".*": 40.0},
+    damping={".*": 5.0},
 )
-"""Configuration for ANYdrive 3.0 (used on ANYmal-C) with LSTM actuator model."""
+"""Configuration for ANYdrive 3.0 (used on ANYmal-C) with delayed DC motor model."""
 
 
 ##
@@ -69,7 +76,7 @@ ANYMAL_C_CFG = ArticulationCfg(
             ".*H_KFE": 0.8,  # both hind KFE
         },
     ),
-    actuators={"legs": ANYDRIVE_3_LSTM_ACTUATOR_CFG},
+    actuators={"legs": ANYDRIVE_3_PACE_ACTUATOR_CFG},
     soft_joint_pos_limit_factor=0.95,
 )
-"""Configuration of ANYmal-C robot using actuator-net."""
+"""Configuration of ANYmal-C robot using delayed DC motors."""
