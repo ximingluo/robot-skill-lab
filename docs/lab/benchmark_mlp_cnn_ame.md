@@ -30,41 +30,31 @@ AME 的网络结构与参数配置参考 [原论文][ame]，并适配本项目�
 Vision 默认选择 AME，通过 `agent.actor.input_branches.terrain.type` 切换编码器，
 三种编码器的输出维度均为 64。
 
-**Blind**
-
 ```bash
+# blind
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
     agent.seed=42 \
     agent.run_name=vision_blind
-```
 
-**MLP**
-
-```bash
+# mlp
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Vision-UnitreeGo2 \
     agent.seed=42 \
     agent.run_name=vision_mlp \
     agent.actor.input_branches.terrain.type=mlp
-```
 
-**CNN**
-
-```bash
+# cnn
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Vision-UnitreeGo2 \
     agent.seed=42 \
     agent.run_name=vision_cnn \
     agent.actor.input_branches.terrain.type=cnn
-```
 
-**AME**
-
-```bash
+# ame
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Vision-UnitreeGo2 \

@@ -20,30 +20,23 @@ CSE 估计显式状态，RMA 从观测历史预测特权隐变量，CTS 在不�
 
 CSE、RMA、CTS 默认关闭。每条命令启动独立训练，只需显式开启所需模块。
 
-**Baseline**
-
 ```bash
+# baseline
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
     agent.seed=42 \
     agent.run_name=baseline
-```
 
-**CSE**
-
-```bash
+# cse
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
     agent.seed=42 \
     agent.run_name=cse \
     agent.actor.cse.enabled=true
-```
 
-**RMA**
-
-```bash
+# rma
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
@@ -52,22 +45,16 @@ uv run isaaclab train \
     agent.seed=42 \
     agent.run_name=rma \
     agent.actor.rma.enabled=true
-```
 
-**CTS**
-
-```bash
+# cts
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
     agent.seed=42 \
     agent.run_name=cts \
     agent.actor.cts.enabled=true
-```
 
-**CSE + RMA**
-
-```bash
+# cse_rma
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
@@ -77,11 +64,8 @@ uv run isaaclab train \
     agent.run_name=cse_rma \
     agent.actor.cse.enabled=true \
     agent.actor.rma.enabled=true
-```
 
-**CSE + CTS**
-
-```bash
+# cse_cts
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
@@ -89,11 +73,8 @@ uv run isaaclab train \
     agent.run_name=cse_cts \
     agent.actor.cse.enabled=true \
     agent.actor.cts.enabled=true
-```
 
-**RMA + CTS**
-
-```bash
+# rma_cts
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
@@ -103,11 +84,8 @@ uv run isaaclab train \
     agent.run_name=rma_cts \
     agent.actor.rma.enabled=true \
     agent.actor.cts.enabled=true
-```
 
-**CSE + RMA + CTS**
-
-```bash
+# cse_rma_cts
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
