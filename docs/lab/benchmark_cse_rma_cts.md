@@ -98,6 +98,30 @@ uv run isaaclab train \
     agent.actor.cts.enabled=true
 ```
 
+## Benchmark
+
+使用训练目录的相对或绝对路径指定模型，脚本加载各目录中编号最大的 checkpoint。
+网络配置取自各自的 `params/agent.yaml`，环境配置统一使用当前注册任务。
+
+```bash
+runs=(
+    logs/rsl_rl/unitree_go2_rough/xxx_baseline
+    logs/rsl_rl/unitree_go2_rough/xxx_cse
+    logs/rsl_rl/unitree_go2_rough/xxx_rma
+    logs/rsl_rl/unitree_go2_rough/xxx_cts
+    logs/rsl_rl/unitree_go2_rough/xxx_cse_rma
+    logs/rsl_rl/unitree_go2_rough/xxx_cse_cts
+    logs/rsl_rl/unitree_go2_rough/xxx_rma_cts
+    logs/rsl_rl/unitree_go2_rough/xxx_cse_rma_cts
+)
+uv run python scripts/benchmark.py --task RobotSkillLab-Velocity-Rough-UnitreeGo2 --runs "${runs[@]}"
+```
+
+- 模型组合：baseline、CSE、RMA、CTS、CSE+RMA、CSE+CTS、RMA+CTS、CSE+RMA+CTS。示例中的 `xxx` 替换为实际训练目录的时间戳。
+- 对比方式：各模型在同一个仿真实例中运行，第一个传入目录作为基准；RMA、CTS 使用学生推理路径。
+
+测试条件、数据记录与输出文件见[基准测试说明](benchmark.md)。
+
 [cse]: https://arxiv.org/abs/2202.05481 "Concurrent Training of a Control Policy and a State Estimator for Dynamic and Robust Legged Locomotion"
 [rma]: https://arxiv.org/abs/2107.04034 "RMA: Rapid Motor Adaptation for Legged Robots"
 [cts]: https://arxiv.org/abs/2405.10830 "CTS: Concurrent Teacher-Student Reinforcement Learning for Legged Locomotion"
