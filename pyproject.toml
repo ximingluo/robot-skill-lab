@@ -8,9 +8,9 @@ requires = ["uv_build>=0.12.6,<0.13"]
 build-backend = "uv_build"
 
 [project]
-name = "robot_skill_lab"
+name = "robot-skill-lab"
 version = "0.1.0"
-description = "Isaac Lab environments for robot_skill_lab."
+description = "Robot skill learning research with Isaac Lab."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [
