@@ -17,3 +17,5 @@ uv run isaaclab --editor
 ```
 
 Isaac Lab 使用 `pyproject.toml` 中 `[tool.uv.sources]` 指定的本地源码路径；目录不同时请先调整。
+
+任务运行、训练、回放与评测命令见 [Commands](docs/commands.md)。

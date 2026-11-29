@@ -17,7 +17,7 @@ This Python 3.12 project separates task definitions from reinforcement learning 
 - `modules/`: reusable MLP, CNN, and temporal convolution building blocks.
 
 Registration tests live in `tests/`; `scripts/list_envs.py` wraps the Isaac Lab CLI.
-For development workflows and usage instructions, refer to `docs/isaaclab/README.md`.
+For development workflows and usage instructions, refer to `docs/commands.md`.
 
 ## Train & Play Commands
 

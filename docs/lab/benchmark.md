@@ -26,9 +26,11 @@ uv run python scripts/benchmark.py --task RobotSkillLab-Velocity-Rough-UnitreeGo
 Fish：
 
 ```fish
-set runs (string split \n 'logs/rsl_rl/unitree_go2_rough/xxx_baseline
+set runs (string split --no-empty \n '
+logs/rsl_rl/unitree_go2_rough/xxx_baseline
 logs/rsl_rl/unitree_go2_rough/xxx_model_a
-logs/rsl_rl/unitree_go2_rough/xxx_model_b')
+logs/rsl_rl/unitree_go2_rough/xxx_model_b
+')
 
 uv run python scripts/benchmark.py --task RobotSkillLab-Velocity-Rough-UnitreeGo2 --runs $runs
 ```
