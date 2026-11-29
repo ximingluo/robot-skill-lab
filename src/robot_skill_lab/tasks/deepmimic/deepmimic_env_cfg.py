@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # SPDX-License-Identifier: Apache-2.0
 #
 # Modified from MimicKit (https://github.com/xbpeng/MimicKit).
@@ -60,7 +65,7 @@ class DeepMimicEnvCfg(DirectRLEnvCfg):
     decimation = 4
 
     # simulation
-    sim = sim_utils.SimulationCfg(dt=1 / 120, render_interval=decimation, use_newton_actuators=False)
+    sim = sim_utils.SimulationCfg(dt=0.005, render_interval=decimation, use_newton_actuators=False)
 
     # scene
     scene: DeepMimicSceneCfg = DeepMimicSceneCfg(num_envs=4096, env_spacing=5.0, replicate_physics=True)
@@ -164,3 +169,16 @@ class DeepMimicEnvCfg(DirectRLEnvCfg):
     # logging
     log_tracking_error: bool = False
     """Log mean root, body and velocity tracking errors each control step."""
+
+    def __post_init__(self):
+        # Explicit PD gains for arms and low-inertia fingers.
+        self.scene.robot.actuators["arms"].stiffness = {
+            ".*_shoulder_.*": 40.0,
+            ".*_elbow_.*": 40.0,
+            ".*_(zero|one|two|three|four|five|six)_joint": 4.0,
+        }
+        self.scene.robot.actuators["arms"].damping = {
+            ".*_shoulder_.*": 1.0,
+            ".*_elbow_.*": 1.0,
+            ".*_(zero|one|two|three|four|five|six)_joint": 0.1,
+        }
