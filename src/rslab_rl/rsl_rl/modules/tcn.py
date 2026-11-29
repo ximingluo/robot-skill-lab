@@ -18,17 +18,17 @@ class TCNEncoder(nn.Module):
         self.history_length = history_length
         self.frame_encoder = MLP(frame_dim, 32, [128], "elu")
 
-        # Three valid convolutions (kernel 3, stride 1) reduce time by six frames:
-        # the shared 8-frame history becomes 8 -> 6 -> 4 -> 2.
+        # At 50 Hz, 25 frames cover 0.5 s: 25 -> 10 -> 7 -> 4.
         self.temporal_encoder = nn.Sequential(
-            nn.Conv1d(32, 32, kernel_size=3),
+            nn.Conv1d(32, 32, kernel_size=6, stride=2),
             nn.ELU(),
-            nn.Conv1d(32, 32, kernel_size=3),
+            nn.Conv1d(32, 32, kernel_size=4),
             nn.ELU(),
-            nn.Conv1d(32, 32, kernel_size=3),
+            nn.Conv1d(32, 32, kernel_size=4),
             nn.ELU(),
         )
-        self.projection = nn.Linear(32 * (history_length - 6), latent_dim)
+        output_length = (history_length - 6) // 2 + 1 - 6
+        self.projection = nn.Linear(32 * output_length, latent_dim)
 
     def forward(self, inputs):
         frames = inputs.reshape(-1, self.history_length, self.frame_dim)

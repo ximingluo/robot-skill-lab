@@ -19,8 +19,9 @@ class Critic(MLPModel):
     Value-loss gradients still flow through the shared encoder.
     """
 
-    def __init__(self, obs, obs_groups, obs_set, output_dim, encoder_output_dim=64, **kwargs):
+    def __init__(self, obs, obs_groups, obs_set, output_dim, encoder_output_dim=64, cts_latent_dim=0, **kwargs):
         self.encoder_output_dim = encoder_output_dim
+        self.cts_latent_dim = cts_latent_dim
         self._actor_ref = None
         super().__init__(obs, obs_groups, obs_set, output_dim, **kwargs)
 
@@ -31,7 +32,7 @@ class Critic(MLPModel):
         self._actor_ref = weakref.ref(actor)
 
     def _get_latent_dim(self):
-        return self.obs_dim + self.encoder_output_dim
+        return self.obs_dim + self.encoder_output_dim + self.cts_latent_dim
 
     def get_latent(self, obs, masks=None, hidden_state=None):
         privileged_features = super().get_latent(obs, masks, hidden_state)
@@ -51,4 +52,9 @@ class Critic(MLPModel):
             # as the actor; privileged inputs only enter the value head.
             proprioception = actor.obs_normalizer(actor._get_policy_observations(obs))
             terrain_features = actor._encode_observations(obs, proprioception)
-        return torch.cat([privileged_features, *terrain_features], dim=-1)
+        features = [privileged_features, *terrain_features]
+        if self.cts_latent_dim:
+            # Condition value estimates on the latent used by this policy path.
+            # Encoder updates belong to the policy gradient and distillation losses.
+            features.append(actor.networks["cts"].get_policy_features(obs).detach())
+        return torch.cat(features, dim=-1)

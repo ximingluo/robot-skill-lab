@@ -203,14 +203,14 @@ class EstimationObservationsCfg:
 
     @configclass
     class PolicyCfg(ObservationsCfg.PolicyCfg):
-        """One shared eight-frame history; policy and estimators select their own windows."""
+        """One shared 25-frame history; policy and estimators select their own windows."""
 
         base_lin_vel = None
         height_scan = None
 
         def __post_init__(self):
             super().__post_init__()
-            self.history_length = 8
+            self.history_length = 25
             self.history_order = "time"
             self.flatten_history_dim = False
 
@@ -232,9 +232,27 @@ class EstimationObservationsCfg:
             self.enable_corruption = False
             self.concatenate_terms = True
 
+    @configclass
+    class RMAObsCfg(ObsGroup):
+        """Dynamics parameters and local terrain, without full privileged state."""
+
+        environment = ObsTerm(
+            func=mdp.RMAObservations,
+            params={
+                "asset_cfg": SceneEntityCfg("robot", body_names="base"),
+                "feet_cfg": SceneEntityCfg("robot", body_names=".*_foot"),
+                "sensor_cfg": SceneEntityCfg("height_scanner"),
+            },
+        )
+
+        def __post_init__(self):
+            self.enable_corruption = False
+            self.concatenate_terms = True
+
     policy: PolicyCfg = PolicyCfg()
     critic: CriticCfg = CriticCfg()
     estimator_targets: EstimatorTargetsCfg = EstimatorTargetsCfg()
+    rma_obs: RMAObsCfg = RMAObsCfg()
 
 
 @configclass

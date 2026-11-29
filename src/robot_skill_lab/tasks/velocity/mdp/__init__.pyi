@@ -10,6 +10,7 @@
 
 __all__ = [
     "HeightMap",
+    "RMAObservations",
     "feet_air_time",
     "feet_air_time_positive_biped",
     "feet_air_time_variance",
@@ -26,7 +27,7 @@ __all__ = [
 from isaaclab.envs.mdp import *
 
 from .curriculums import modify_reward_weight_half_life, terrain_levels_vel
-from .observations import HeightMap
+from .observations import HeightMap, RMAObservations
 from .rewards import (
     feet_air_time,
     feet_air_time_positive_biped,

@@ -25,6 +25,12 @@ class PPO(BasePPO):
         # Declare routing-mask fields here so they are stored with each transition
         # and remain aligned with observations when PPO shuffles mini-batches.
         obs = PPO._add_routing_fields(obs, env.num_envs, cfg["actor"], device)
+        if cfg["actor"]["cts"]["enabled"]:
+            cfg["critic"]["class_name"] = "rslab_rl.rsl_rl.models.critic:Critic"
+            cfg["critic"]["encoder_output_dim"] = sum(
+                branch.get("output_dim", 64) for branch in cfg["actor"]["input_branches"].values()
+            )
+            cfg["critic"]["cts_latent_dim"] = cfg["actor"]["cts"]["latent_dim"]
         return BasePPO.construct_algorithm(obs, env, cfg, device)
 
     @staticmethod
@@ -86,6 +92,8 @@ class PPO(BasePPO):
 
     def compute_returns(self, obs):
         # Upstream GAE computes returns and advantages before network-specific weighting.
+        for module in self._raw_actor.get_auxiliary_networks().values():
+            obs = module.prepare_observations(obs)
         super().compute_returns(obs)
 
         for module in self._raw_actor.get_auxiliary_networks().values():

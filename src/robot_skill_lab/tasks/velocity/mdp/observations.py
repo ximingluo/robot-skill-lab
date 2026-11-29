@@ -8,11 +8,54 @@
 from typing import TYPE_CHECKING
 
 import torch
+import warp as wp
 
 from isaaclab.managers import ManagerTermBase, ObservationTermCfg, SceneEntityCfg
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
+
+
+class RMAObservations(ManagerTermBase):
+    """Newton dynamics parameters and quantized terrain height beneath the feet.
+
+    * Base mass.
+    * Center of mass in the base link frame.
+    * Joint stiffness and damping.
+    * Mean collider friction coefficient.
+    * Maximum terrain height beneath the feet, relative to the environment origin
+      and quantized to 0.1 m.
+    """
+
+    def __init__(self, cfg: ObservationTermCfg, env: "ManagerBasedRLEnv"):
+        super().__init__(cfg, env)
+        robot = env.scene[cfg.params["asset_cfg"].name]
+        model = env.sim.physics_manager.get_model()
+        self.friction = wp.to_torch(robot._root_view.get_attribute("shape_material_mu", model)[:, 0])
+
+    def __call__(self, env, asset_cfg: SceneEntityCfg, feet_cfg: SceneEntityCfg, sensor_cfg: SceneEntityCfg):
+        robot = env.scene[asset_cfg.name]
+        sensor = env.scene.sensors[sensor_cfg.name]
+        feet = robot.data.body_link_pos_w.torch[:, feet_cfg.body_ids]
+        hits = sensor.data.ray_hits_w.torch
+        distances = (feet[:, :, None, :2] - hits[:, None, :, :2]).square().sum(dim=-1)
+        indices = distances.argmin(dim=-1)
+        heights = hits[:, :, 2].gather(1, indices) - env.scene.env_origins[:, 2:3]
+        local_height = (heights * 10.0).round().amax(dim=-1, keepdim=True) / 10.0
+        stiffness = torch.cat([actuator.stiffness for actuator in robot.actuators.values()], dim=-1)
+        damping = torch.cat([actuator.damping for actuator in robot.actuators.values()], dim=-1)
+        friction = self.friction.mean(dim=-1, keepdim=True)
+        return torch.cat(
+            (
+                robot.data.body_mass.torch[:, asset_cfg.body_ids],
+                robot.data.body_com_pos_b.torch[:, asset_cfg.body_ids].flatten(1),
+                stiffness,
+                damping,
+                friction,
+                local_height,
+            ),
+            dim=-1,
+        )
 
 
 class HeightMap(ManagerTermBase):
