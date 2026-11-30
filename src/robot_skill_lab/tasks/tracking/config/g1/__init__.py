@@ -11,10 +11,10 @@ from . import agents
 
 gym.register(
     id="RobotSkillLab-DeepMimic-G1",
-    entry_point="robot_skill_lab.tasks.deepmimic.deepmimic_env:DeepMimicEnv",
+    entry_point="rslab_mimic.deepmimic.deepmimic_env:DeepMimicEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.loco_env_cfg:G1LocoEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.deepmimic_env_cfg:G1DeepMimicEnvCfg",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:G1LocoPPORunnerCfg",
         "default_agent": "rsl_rl",
     },

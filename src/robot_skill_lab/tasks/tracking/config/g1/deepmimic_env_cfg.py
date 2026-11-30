@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Locomotion configuration for the Unitree G1 asset."""
+"""DeepMimic configuration for the Unitree G1 asset."""
 
 from isaaclab.utils import configclass, replace
 from isaaclab.utils.assets import retrieve_file_path
@@ -11,8 +11,7 @@ from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
 from robot_skill_lab.assets import ROBOT_SKILL_LAB_ASSETS_DIR
 from robot_skill_lab.assets.robots.unitree import G1_CFG
-
-from ...deepmimic_env_cfg import DeepMimicEnvCfg, DeepMimicSceneCfg
+from rslab_mimic.deepmimic.deepmimic_env_cfg import DeepMimicEnvCfg, DeepMimicSceneCfg
 
 
 @configclass
@@ -21,7 +20,7 @@ class G1SceneCfg(DeepMimicSceneCfg):
 
 
 @configclass
-class G1LocoEnvCfg(DeepMimicEnvCfg):
+class G1DeepMimicEnvCfg(DeepMimicEnvCfg):
     # scene
     scene: G1SceneCfg = G1SceneCfg(num_envs=4096, env_spacing=5.0, replicate_physics=True)
 

@@ -15,7 +15,7 @@
 > Isaac Lab 提供实际机器人状态，参考运动系统计算目标状态。
 
 ```text
-src/robot_skill_lab/tasks/deepmimic/
+src/rslab_mimic/deepmimic/
 ├── deepmimic_env_cfg.py        # 场景和任务配置
 ├── deepmimic_env.py            # 训练环境，连接仿真状态与参考状态
 └── utils/
@@ -27,6 +27,8 @@ src/robot_skill_lab/tasks/deepmimic/
         ├── usd_char_model.py   # 从 USD 读取参考骨架
         └── kin_char_model.py   # 骨架数据、关节表示转换和正向运动学
 ```
+
+具体任务配置与 Gym 注册位于 `src/robot_skill_lab/tasks/tracking/config/g1/`。
 
 ## Reference data
 
@@ -198,5 +200,5 @@ FK 预计算部分的矩阵分别承担以下作用：
 [deepmimic-paper]: https://xbpeng.github.io/projects/DeepMimic/index.html "DeepMimic: Example-Guided Deep Reinforcement Learning of Physics-Based Character Skills"
 [deepmimic-code]: https://github.com/xbpeng/DeepMimic "DeepMimic original implementation"
 [mimickit]: https://github.com/xbpeng/MimicKit "MimicKit motion imitation framework"
-[env]: ../../src/robot_skill_lab/tasks/deepmimic/deepmimic_env.py
-[cfg]: ../../src/robot_skill_lab/tasks/deepmimic/deepmimic_env_cfg.py
+[env]: ../../src/rslab_mimic/deepmimic/deepmimic_env.py
+[cfg]: ../../src/rslab_mimic/deepmimic/deepmimic_env_cfg.py
