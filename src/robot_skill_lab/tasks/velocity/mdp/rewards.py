@@ -204,22 +204,27 @@ def joint_pos_penalty(
     velocity_threshold: float,
     command_threshold: float,
 ) -> torch.Tensor:
-    """Penalize joint position error from default on the articulation."""
+    """Penalize joint position deviations from the default pose based on the motion state.
+
+    The penalty is scaled by ``stand_still_scale`` when both the command and planar body velocity are below
+    their respective thresholds. It is also attenuated when the base is not upright.
+    """
     # extract the used quantities (to enable type-hinting)
     asset: Articulation = env.scene[asset_cfg.name]
-    cmd = torch.linalg.norm(env.command_manager.get_command(command_name), dim=1)
-    body_vel = torch.linalg.norm(asset.data.root_lin_vel_b.torch[:, :2], dim=1)
-    running_reward = torch.linalg.norm(
-        (
-            asset.data.joint_pos.torch[:, asset_cfg.joint_ids]
-            - asset.data.default_joint_pos.torch[:, asset_cfg.joint_ids]
-        ),
-        dim=1,
+    command = env.command_manager.get_command(command_name)
+    # compute the joint position penalty
+    joint_pos_error = (
+        asset.data.joint_pos.torch[:, asset_cfg.joint_ids] - asset.data.default_joint_pos.torch[:, asset_cfg.joint_ids]
     )
-    reward = torch.where(
-        torch.logical_or(cmd > command_threshold, body_vel > velocity_threshold),
-        running_reward,
-        stand_still_scale * running_reward,
+    penalty = torch.linalg.norm(joint_pos_error, dim=1)
+    # increase the penalty when the asset is standing still
+    command_norm = torch.linalg.norm(command, dim=1)
+    body_speed = torch.linalg.norm(asset.data.root_lin_vel_b.torch[:, :2], dim=1)
+    penalty = torch.where(
+        torch.logical_or(command_norm > command_threshold, body_speed > velocity_threshold),
+        penalty,
+        stand_still_scale * penalty,
     )
-    upright = torch.clamp(-env.scene["robot"].data.projected_gravity_b.torch[:, 2], 0, 0.7) / 0.7
-    return reward * upright
+    # scale the penalty by the uprightness of the base
+    upright_scale = torch.clamp(-asset.data.projected_gravity_b.torch[:, 2], 0.0, 0.7) / 0.7
+    return penalty * upright_scale
