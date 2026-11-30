@@ -9,8 +9,8 @@ from isaaclab.utils import configclass, replace
 from isaaclab.utils.assets import retrieve_file_path
 from isaaclab_newton.physics import MJWarpSolverCfg, NewtonCfg
 
-from robot_skill_lab.assets import ROBOT_SKILL_LAB_ASSETS_DIR
-from robot_skill_lab.assets.robots.unitree import G1_CFG
+from rslab.assets import RSLAB_ASSETS_DIR
+from rslab.assets.robots.unitree import G1_CFG
 from rslab_mimic.deepmimic.deepmimic_env_cfg import DeepMimicEnvCfg, DeepMimicSceneCfg
 
 
@@ -25,7 +25,7 @@ class G1DeepMimicEnvCfg(DeepMimicEnvCfg):
     scene: G1SceneCfg = G1SceneCfg(num_envs=4096, env_spacing=5.0, replicate_physics=True)
 
     # reference motion
-    motion_file = str(ROBOT_SKILL_LAB_ASSETS_DIR / "g1/dataset/loco_walk.pkl")
+    motion_file = str(RSLAB_ASSETS_DIR / "g1/dataset/loco_walk.pkl")
     key_bodies = ["left_ankle_roll_link", "right_ankle_roll_link", "head_link", "left_palm_link", "right_palm_link"]
 
     # actions

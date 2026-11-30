@@ -3,4 +3,4 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Isaac Lab environments for the robot_skill_lab project."""
+"""Isaac Lab environments for the rslab project."""

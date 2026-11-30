@@ -6,12 +6,12 @@
 
 from isaaclab.utils import configclass, replace
 
-from robot_skill_lab.tasks.velocity.velocity_env_cfg import LocomotionVelocityRoughEnvCfg
+from rslab.tasks.velocity.velocity_env_cfg import LocomotionVelocityRoughEnvCfg
 
 ##
 # Pre-defined configs
 ##
-from robot_skill_lab.assets.robots.anymal import ANYMAL_C_CFG  # isort: skip
+from rslab.assets.robots.anymal import ANYMAL_C_CFG  # isort: skip
 
 
 @configclass

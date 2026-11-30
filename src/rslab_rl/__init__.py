@@ -3,4 +3,4 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Learning algorithms and models for robot_skill_lab."""
+"""Learning algorithms and models for rslab."""

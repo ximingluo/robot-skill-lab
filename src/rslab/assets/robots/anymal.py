@@ -23,7 +23,7 @@ from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 from isaaclab_physx.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg
 
-from robot_skill_lab.actuators.pace_actuator_cfg import PaceDCMotorCfg
+from rslab.actuators.pace_actuator_cfg import PaceDCMotorCfg
 
 ##
 # Configuration - Actuators.

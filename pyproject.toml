@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.entry-points."isaaclab.tasks"]
-robot_skill_lab = "robot_skill_lab.tasks"
+rslab = "rslab.tasks"
 
 [project.optional-dependencies]
 all = ["isaaclab-dev[all]"]
@@ -99,7 +99,7 @@ override-dependencies = [
 "torchvision" = { index = "pytorch-cu130" }
 
 [tool.uv.build-backend]
-module-name = ["robot_skill_lab", "rslab_rl", "rslab_mimic"]
+module-name = ["rslab", "rslab_rl", "rslab_mimic"]
 
 [tool.ruff]
 line-length = 120
@@ -109,7 +109,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["robot_skill_lab", "rslab_rl", "rslab_mimic"]
+known-first-party = ["rslab", "rslab_rl", "rslab_mimic"]
 section-order = [
     "future",
     "standard-library",

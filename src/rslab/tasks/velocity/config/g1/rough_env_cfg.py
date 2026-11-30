@@ -9,7 +9,7 @@ from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
 
-from robot_skill_lab.assets.robots.unitree import G1_MINIMAL_CFG
+from rslab.assets.robots.unitree import G1_MINIMAL_CFG
 
 from ... import mdp
 from ...velocity_env_cfg import (

@@ -3,7 +3,7 @@
 ## Project Structure & Module Organization
 
 This Python 3.12 project separates task definitions from reinforcement learning extensions.
-`src/robot_skill_lab/` contains:
+`src/rslab/` contains:
 
 - `tasks/`: environments, shared MDP terms, robot configurations, and Gym registrations.
   Current velocity tasks use manager-based environments and RSL-RL training configurations.

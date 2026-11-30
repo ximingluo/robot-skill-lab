@@ -27,8 +27,8 @@ from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
 from isaaclab_newton.sim.schemas import NewtonArticulationCfg
 from isaaclab_physx.sim.schemas import PhysxArticulationCfg, PhysxRigidBodyCfg
 
-from robot_skill_lab.actuators.pace_actuator_cfg import PaceDCMotorCfg
-from robot_skill_lab.assets import ROBOT_SKILL_LAB_ASSETS_DIR
+from rslab.actuators.pace_actuator_cfg import PaceDCMotorCfg
+from rslab.assets import RSLAB_ASSETS_DIR
 
 ##
 # Configuration
@@ -85,7 +85,7 @@ UNITREE_GO2_CFG = ArticulationCfg(
 
 UNITREE_GO2W_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
-        usd_path=str(ROBOT_SKILL_LAB_ASSETS_DIR / "go2w/usd/go2w.usda"),
+        usd_path=str(RSLAB_ASSETS_DIR / "go2w/usd/go2w.usda"),
         activate_contact_sensors=True,
         rigid_props=PhysxRigidBodyCfg(
             disable_gravity=False,

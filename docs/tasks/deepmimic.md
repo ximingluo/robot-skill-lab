@@ -28,7 +28,7 @@ src/rslab_mimic/deepmimic/
         └── kin_char_model.py   # 骨架数据、关节表示转换和正向运动学
 ```
 
-具体任务配置与 Gym 注册位于 `src/robot_skill_lab/tasks/tracking/config/g1/`。
+具体任务配置与 Gym 注册位于 `src/rslab/tasks/tracking/config/g1/`。
 
 ## Reference data
 
