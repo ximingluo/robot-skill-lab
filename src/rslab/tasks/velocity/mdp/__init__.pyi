@@ -27,6 +27,8 @@ __all__ = [
 
 from isaaclab.envs.mdp import *
 
+from rslab.envs.mdp.rewards import joint_acc_l2
+
 from .curriculums import modify_reward_weight_half_life, terrain_levels_vel
 from .observations import HeightMap, RMAObservations
 from .rewards import (
@@ -34,7 +36,6 @@ from .rewards import (
     feet_air_time_positive_biped,
     feet_air_time_variance,
     feet_slide,
-    joint_acc_l2,
     joint_pos_penalty,
     stand_still_joint_deviation_l1,
     track_ang_vel_z_world_exp,
