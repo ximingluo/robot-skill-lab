@@ -1,0 +1,10 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+__all__ = ["joint_acc_l2"]
+
+from isaaclab.envs.mdp import *
+
+from .rewards import joint_acc_l2

@@ -3,4 +3,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Shared Markov decision process terms."""
+"""MDP terms for robot environments."""
+
+from isaaclab.utils.module import lazy_export
+
+lazy_export()
