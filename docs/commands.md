@@ -31,6 +31,18 @@ uv sync
 uv run isaaclab --editor
 ```
 
+`uv sync` 会同时以可编辑模式安装本项目，并注册 `isaaclab.tasks` 入口，让 Isaac Lab 自动发现项目任务。
+
+如果服务器已经准备好 Isaac Lab Python 环境，在该环境中安装本项目即可：
+
+```bash
+# 激活已有环境后，在项目根目录执行（项目包注册信息更新也需重新安装）
+python -m pip install -e . --no-deps
+
+# 确认项目任务已注册
+isaaclab list_envs
+```
+
 ## Environments
 
 查询任务及可用的物理后端预设：
