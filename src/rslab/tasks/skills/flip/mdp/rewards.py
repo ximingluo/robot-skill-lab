@@ -81,7 +81,6 @@ def takeoff_height_exp(
     env: FlipEnv,
     target_height: float,
     std: float,
-    duration: float,
     command_name: str,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
@@ -89,7 +88,8 @@ def takeoff_height_exp(
 
     Note:
         Height is measured relative to the environment origin. The reward is active only while the
-        flip command is active and elapsed time since its trigger is in ``[0, duration)`` [s].
+        flip command is active during the first airborne phase. Any foot contact after takeoff
+        latches ``env.has_landed`` until reset, preventing subsequent jumps from earning this reward.
     """
     asset = env.scene[asset_cfg.name]
     command = env.command_manager.get_term(command_name)
@@ -97,8 +97,7 @@ def takeoff_height_exp(
     height = asset.data.root_pos_w.torch[:, 2] - env.scene.env_origins[:, 2]
     height_error = torch.square(height - target_height)
     # activation window
-    elapsed = env.episode_length_buf * env.step_dt - command.trigger_time
-    active = (command.command[:, 0] > 0.0) & (elapsed >= 0.0) & (elapsed < duration)
+    active = (command.command[:, 0] > 0.0) & env.has_taken_off.bool() & ~env.has_landed
     return torch.exp(-height_error / std**2) * active
 
 

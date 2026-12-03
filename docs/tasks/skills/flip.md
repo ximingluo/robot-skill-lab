@@ -51,7 +51,7 @@ uv run isaaclab play \
 | 奖励函数 | 权重 | 实现 | 说明 |
 | --- | --- | --- | --- |
 | `rotation_progress` | 2 | `(p-prev_p)/(target*dt)` | 命令触发后奖励转角进度增量，不要求腾空，倒转会扣回进度 |
-| takeoff_height_exp | 0.5 | exp(-(height-0.5)^2 / 0.25^2) | 命令触发后 1 s 内跟踪机身相对环境原点的 0.5 m 高度；窗口外为零 |
+| `takeoff_height_exp` | 1.5 | exp(-(height-0.5)^2 / 0.25^2) | 首次腾空时跟踪相对环境原点的 0.5 m 高度，任意脚触地后关闭 |
 | `flip_success` | 0.5 | 首次成功 / dt | 转角在目标容差内且四脚同时接触，一回合只奖励一次 |
 | `assistance_cost` | -2 | `I(上一控制步施加辅助)/dt` | 每次辅助一次性扣 2 分 |
 | `ang_vel_orthogonal_l2` | -0.02 | `sum((w-dot(w,a)*a)^2)` | 抑制偏离目标轴的转动，沿目标轴转动不受惩罚 |

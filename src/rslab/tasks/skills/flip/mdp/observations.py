@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 
 
 def flip_progress(env: FlipEnv) -> torch.Tensor:
-    """Accumulated rotation in radians and takeoff flag. Shape is (num_envs, 2)."""
-    return torch.stack((env.rotation_angle, env.has_taken_off), dim=-1)
+    """Accumulated rotation in radians, takeoff flag, and landing flag. Shape is (num_envs, 3)."""
+    return torch.stack((env.rotation_angle, env.has_taken_off, env.has_landed.float()), dim=-1)
 
 
 def assistance_state(env: FlipEnv) -> torch.Tensor:

@@ -90,8 +90,8 @@ class SideFlipRewardsCfg(RewardsCfg):
     rotation_progress = RewTerm(func=mdp.rotation_progress, weight=2.5, params={"command_name": "flip"})
     takeoff_height_exp = RewTerm(
         func=mdp.takeoff_height_exp,
-        weight=0.5,
-        params={"target_height": 0.5, "std": 0.25, "duration": 1.0, "command_name": "flip"},
+        weight=1.5,
+        params={"target_height": 0.5, "std": 0.25, "command_name": "flip"},
     )
     flip_success = RewTerm(
         func=mdp.flip_success,

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 
 class FlipEnv(ManagerBasedRLEnv):
-    """Track rotation along the flip command axis and takeoff.
+    """Track rotation along the flip command axis, takeoff, and landing.
 
     History is captured before stepping. Read-only properties include the latest physics state,
     so rewards, terminations and observations see the same progress without advancing it.
@@ -46,6 +46,7 @@ class FlipEnv(ManagerBasedRLEnv):
         self._previous_root_quat_w = self._robot.data.root_quat_w.torch.clone()
         self._flip_active = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self._has_taken_off = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self._has_landed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         # episode
         self.flip_succeeded = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self.previous_flip_succeeded = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
@@ -76,6 +77,13 @@ class FlipEnv(ManagerBasedRLEnv):
         airborne = ~contact.any(dim=1)
         return (self._has_taken_off | (airborne & self._flip_active)).float()
 
+    @property
+    def has_landed(self) -> torch.Tensor:
+        """Return a bool flag for any foot contact after takeoff, latched until reset."""
+        forces = self._contact_sensor.data.net_forces_w.torch[:, self.cfg.feet_cfg.body_ids]
+        contact = torch.linalg.vector_norm(forces, dim=-1) > self.cfg.contact_threshold
+        return self._has_landed | (self._has_taken_off & contact.any(dim=1))
+
     """
     Operations.
     """
@@ -85,6 +93,7 @@ class FlipEnv(ManagerBasedRLEnv):
         # store history before physics; properties include the new state when managers evaluate their terms
         self.previous_rotation_angle.copy_(self.rotation_angle)
         self._has_taken_off.copy_(self.has_taken_off)
+        self._has_landed.copy_(self.has_landed)
         self._previous_root_quat_w.copy_(self._robot.data.root_quat_w.torch)
         # Commands update after physics; latch the trigger for the upcoming physics interval.
         self._flip_active.copy_(self.command_manager.get_command("flip")[:, 0].bool())
@@ -142,6 +151,7 @@ class FlipEnv(ManagerBasedRLEnv):
         self._previous_root_quat_w[env_ids] = self._robot.data.root_quat_w.torch[env_ids]
         self._flip_active[env_ids] = False
         self._has_taken_off[env_ids] = False
+        self._has_landed[env_ids] = False
         # episode
         self.flip_succeeded[env_ids] = False
         # assistance
