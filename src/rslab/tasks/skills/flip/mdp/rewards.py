@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import torch
 
+from isaaclab.envs.mdp import flat_orientation_l2
 from isaaclab.managers import SceneEntityCfg
 
 if TYPE_CHECKING:
@@ -115,3 +116,13 @@ def ang_vel_orthogonal_l2(
     axial_velocity = torch.sum(angular_velocity * axis_b, dim=-1, keepdim=True)
     # Remove rotation about the commanded axis; penalize only the perpendicular component.
     return torch.sum(torch.square(angular_velocity - axial_velocity * axis_b), dim=-1)
+
+
+def landing_orientation_l2(
+    env: FlipEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+) -> torch.Tensor:
+    """Penalize non-flat base orientation after landing using L2 squared kernel.
+
+    The penalty starts at the first foot contact after takeoff and remains active until reset.
+    """
+    return flat_orientation_l2(env, asset_cfg) * env.has_landed

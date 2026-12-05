@@ -11,6 +11,7 @@ __all__ = [
     "assistance_state",
     "flip_progress",
     "flip_success",
+    "landing_orientation_l2",
     "rotation_progress",
     "takeoff_height_exp",
 ]
@@ -24,6 +25,7 @@ from .rewards import (
     ang_vel_orthogonal_l2,
     assistance_cost,
     flip_success,
+    landing_orientation_l2,
     rotation_progress,
     takeoff_height_exp,
 )

@@ -103,6 +103,7 @@ class SideFlipRewardsCfg(RewardsCfg):
         },
     )
     # -- penalties
+    flat_orientation_l2 = RewTerm(func=mdp.landing_orientation_l2, weight=-0.1)
     undesired_contacts = RewTerm(
         func=mdp.undesired_contacts,
         weight=-0.5,
