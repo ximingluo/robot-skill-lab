@@ -39,8 +39,8 @@ class FlipEnv(ManagerBasedRLEnv):
         """
         # scene
         self._robot = self.scene["robot"]
-        self._contact_sensor = self.scene[self.cfg.feet_cfg.name]
-        self.cfg.feet_cfg.resolve(self.scene)
+        self._contact_sensor = self.scene["contact_forces"]
+        self._feet_contact_ids, _ = self._contact_sensor.find_bodies(self.cfg.feet_body_names, preserve_order=True)
         # flip progress
         self.previous_rotation_angle = torch.zeros(self.num_envs, device=self.device)
         self._previous_root_quat_w = self._robot.data.root_quat_w.torch.clone()
@@ -48,7 +48,7 @@ class FlipEnv(ManagerBasedRLEnv):
         self._has_taken_off = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self._has_landed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         # episode
-        self.flip_succeeded = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self._succeeded = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self.previous_flip_succeeded = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         # assistance
         self.assistance_attempted = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
@@ -70,19 +70,34 @@ class FlipEnv(ManagerBasedRLEnv):
         return self.previous_rotation_angle + rotation * self._flip_active
 
     @property
+    def feet_contact(self) -> torch.Tensor:
+        """Foot contact flags in configured order. Shape is (num_envs, 4)."""
+        forces = self._contact_sensor.data.net_forces_w.torch[:, self._feet_contact_ids]
+        return torch.linalg.vector_norm(forces, dim=-1) > 1.0
+
+    @property
+    def first_success(self) -> torch.Tensor:
+        """Return the first four-foot landing within the target rotation tolerance."""
+        target = self.command_manager.get_term("flip").cfg.target_angle
+        angle_error = torch.abs(target - self.rotation_angle)
+        success = (angle_error < self.cfg.success_angle_threshold) & self.feet_contact.all(dim=1)
+        return success & ~self._succeeded
+
+    @property
+    def succeeded(self) -> torch.Tensor:
+        """Return whether the flip has succeeded during this episode, latched until reset."""
+        return self._succeeded | self.first_success
+
+    @property
     def has_taken_off(self) -> torch.Tensor:
         """Return a float flag for all feet losing contact during an active command, latched until reset."""
-        forces = self._contact_sensor.data.net_forces_w.torch[:, self.cfg.feet_cfg.body_ids]
-        contact = torch.linalg.vector_norm(forces, dim=-1) > self.cfg.contact_threshold
-        airborne = ~contact.any(dim=1)
+        airborne = ~self.feet_contact.any(dim=1)
         return (self._has_taken_off | (airborne & self._flip_active)).float()
 
     @property
     def has_landed(self) -> torch.Tensor:
         """Return a bool flag for any foot contact after takeoff, latched until reset."""
-        forces = self._contact_sensor.data.net_forces_w.torch[:, self.cfg.feet_cfg.body_ids]
-        contact = torch.linalg.vector_norm(forces, dim=-1) > self.cfg.contact_threshold
-        return self._has_landed | (self._has_taken_off & contact.any(dim=1))
+        return self._has_landed | (self._has_taken_off & self.feet_contact.any(dim=1))
 
     """
     Operations.
@@ -91,6 +106,7 @@ class FlipEnv(ManagerBasedRLEnv):
     def step(self, action: torch.Tensor) -> VecEnvStepReturn:
         """Advance one control step after storing the previous flip state."""
         # store history before physics; properties include the new state when managers evaluate their terms
+        self._succeeded.copy_(self.succeeded)
         self.previous_rotation_angle.copy_(self.rotation_angle)
         self._has_taken_off.copy_(self.has_taken_off)
         self._has_landed.copy_(self.has_landed)
@@ -142,7 +158,7 @@ class FlipEnv(ManagerBasedRLEnv):
     def _reset_idx(self, env_ids: torch.Tensor | slice) -> None:
         """Reset selected environments and their flip buffers."""
         # save
-        self.previous_flip_succeeded[env_ids] = self.flip_succeeded[env_ids]
+        self.previous_flip_succeeded[env_ids] = self.succeeded[env_ids]
 
         # reset
         super()._reset_idx(env_ids)
@@ -153,7 +169,7 @@ class FlipEnv(ManagerBasedRLEnv):
         self._has_taken_off[env_ids] = False
         self._has_landed[env_ids] = False
         # episode
-        self.flip_succeeded[env_ids] = False
+        self._succeeded[env_ids] = False
         # assistance
         self.assistance_attempted[env_ids] = False
         self.assistance_step[env_ids] = -2

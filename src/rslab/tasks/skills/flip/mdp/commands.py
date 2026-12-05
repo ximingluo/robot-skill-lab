@@ -27,6 +27,7 @@ class FlipCommand(CommandTerm):
     """Configuration for the command generator."""
 
     def __init__(self, cfg: FlipCommandCfg, env: FlipEnv):
+        """Initialize command buffers and episode metrics."""
         super().__init__(cfg, env)
         self._axes = torch.tensor(cfg.axes, device=self.device)
         # command: trigger, body-frame rotation axis x/y
@@ -36,10 +37,15 @@ class FlipCommand(CommandTerm):
         self.metrics["rotation_error"] = torch.zeros(self.num_envs, device=self.device)
 
     def __str__(self) -> str:
+        """Describe the command dimensions and target rotation."""
         msg = "FlipCommand:\n"
         msg += f"\tCommand dimension: {tuple(self.command.shape[1:])}\n"
         msg += f"\tTarget rotation: {self.cfg.target_angle} rad\n"
         return msg
+
+    """
+    Properties.
+    """
 
     @property
     def command(self) -> torch.Tensor:
@@ -54,10 +60,16 @@ class FlipCommand(CommandTerm):
         """The unit rotation axis in the body frame. Shape is (num_envs, 3)."""
         return torch.cat((self.command[:, 1:], torch.zeros_like(self.command[:, :1])), dim=-1)
 
+    """
+    Implementation specific functions.
+    """
+
     def _update_metrics(self):
+        """Record the absolute rotation error for each environment."""
         self.metrics["rotation_error"] = torch.abs(self.cfg.target_angle - self._env.rotation_angle)
 
     def _resample_command(self, env_ids: Sequence[int] | slice):
+        """Sample a trigger time and rotation axis for selected environments."""
         self.trigger_time[env_ids] = torch.empty_like(self.trigger_time[env_ids]).uniform_(*self.cfg.trigger_time_range)
         self.flip_command[env_ids, 0] = (self.trigger_time[env_ids] <= 0.0).float()
         self.flip_command[env_ids, 1:] = self._axes[
@@ -65,6 +77,7 @@ class FlipCommand(CommandTerm):
         ]
 
     def _update_command(self):
+        """Activate the command once the sampled episode time is reached."""
         elapsed = self._env.episode_length_buf * self._env.step_dt
         self.flip_command[:, 0] = (elapsed >= self.trigger_time).float()
 

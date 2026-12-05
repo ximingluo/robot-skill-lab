@@ -31,32 +31,13 @@ def assistance_cost(env: FlipEnv) -> torch.Tensor:
     return (env.assistance_step == env.common_step_counter - 1).float() / env.step_dt
 
 
-def flip_success(
-    env: FlipEnv,
-    command_name: str,
-    sensor_cfg: SceneEntityCfg,
-    angle_threshold: float,
-) -> torch.Tensor:
-    """Reward the first four-foot landing within the commanded rotation tolerance.
+def flip_success(env: FlipEnv) -> torch.Tensor:
+    """Reward the first successful landing, independently of the environment step size.
 
-    Success requires the rotation error to be below ``angle_threshold`` and every selected foot's
-    contact force magnitude to exceed 1 N. The success flag is retained until the episode resets.
-    Dividing by ``env.step_dt`` makes the first success contribute exactly its configured weight.
+    Success is evaluated and retained by the environment, even when this reward is disabled.
+    Dividing by the control interval makes the first success contribute its configured weight.
     """
-    sensor = env.scene[sensor_cfg.name]
-    # rotation error
-    target_angle = env.command_manager.get_term(command_name).cfg.target_angle
-    angle_error = torch.abs(target_angle - env.rotation_angle)
-    # foot contact
-    forces = sensor.data.net_forces_w.torch[:, sensor_cfg.body_ids]
-    land = (torch.linalg.vector_norm(forces, dim=-1) > 1.0).all(dim=1)
-    # both rotation accuracy and foot contact.
-    success = (angle_error < angle_threshold) & land
-
-    # Detect newly successful environments before updating the episode-wide success flag.
-    first_success = success & ~env.flip_succeeded
-    env.flip_succeeded |= success
-    return first_success.float() / env.step_dt
+    return env.first_success.float() / env.step_dt
 
 
 def rotation_progress(env: FlipEnv, command_name: str) -> torch.Tensor:

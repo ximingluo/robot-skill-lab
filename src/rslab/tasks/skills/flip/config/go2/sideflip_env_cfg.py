@@ -93,15 +93,7 @@ class SideFlipRewardsCfg(RewardsCfg):
         weight=1.5,
         params={"target_height": 0.5, "std": 0.25, "command_name": "flip"},
     )
-    flip_success = RewTerm(
-        func=mdp.flip_success,
-        weight=0.5,
-        params={
-            "command_name": "flip",
-            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*_foot"),
-            "angle_threshold": 0.25,
-        },
-    )
+    flip_success = RewTerm(func=mdp.flip_success, weight=0.5)
     # -- penalties
     flat_orientation_l2 = RewTerm(func=mdp.landing_orientation_l2, weight=-0.1)
     undesired_contacts = RewTerm(
@@ -120,7 +112,7 @@ class SideFlipRewardsCfg(RewardsCfg):
 class UnitreeGo2SideFlipEnvCfg(FlipEnvCfg):
     """One body-X revolution in a randomly commanded direction followed by an upright landing."""
 
-    feet_cfg: SceneEntityCfg = SceneEntityCfg("contact_forces", body_names=".*_foot")
+    feet_body_names: list[str] = ["FL_foot", "FR_foot", "RL_foot", "RR_foot"]
 
     commands: SideFlipCommandsCfg = SideFlipCommandsCfg()
     observations: SideFlipObservationsCfg = SideFlipObservationsCfg()
