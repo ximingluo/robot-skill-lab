@@ -138,7 +138,7 @@ class UnitreeGo2SideFlipEnvCfg(FlipEnvCfg):
         self.events.add_base_mass = None
         self.events.base_com = None
         # rewards
-        self.rewards.dof_pos_limits.weight = -1.0
+        self.rewards.dof_pos_limits.weight = -0.1
         self.rewards.dof_acc_l2.weight = -5e-8
         self.rewards.dof_acc_l2.params = {"asset_cfg": SceneEntityCfg("robot")}
         self.rewards.joint_deviation_l1.weight = -0.1
