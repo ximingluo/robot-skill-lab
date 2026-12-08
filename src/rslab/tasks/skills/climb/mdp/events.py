@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import torch
@@ -21,27 +22,41 @@ if TYPE_CHECKING:
 def assist_climb(
     env: ManagerBasedEnv,
     env_ids: torch.Tensor | slice,
-    target_position: torch.Tensor,
+    iteration: int = 500,
     strength: float = 1.0,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> None:
-    """Assist climbing by setting the root linear and pitch velocities toward a target.
+    """Assist a slipping pit climb once per episode by correcting root velocity.
 
-    The target positions have shape (num_envs, 3) and are relative to each environment origin in
-    world-aligned axes, in meters. Horizontal velocity is proportional to the position error. Upward
-    velocity is computed from the remaining height using a ballistic estimate with world -Z gravity.
-    Pitch velocity corrects the projected-gravity pitch error toward zero. The corrections are scaled
-    by ``strength``, with horizontal and pitch velocities limited to 3 m/s and 3 rad/s, respectively.
+    Eligible environments have lost progress after approaching the platform. The selection
+    probability rises from 0.2 to 0.4, then decays to zero over ``iteration`` PPO iterations
+    of 24 steps. Each environment receives at most one draw per episode.
 
-    The task must stop applying this term after the robot regains support on the platform.
+    The target lies 0.3 m beyond the forward pit edge, at the nominal base height above
+    the platform. Linear and pitch corrections use the original velocity assistance rule.
     """
     # -- selection
-    # TODO: Select slipping environments using platform geometry and foot states.
+    progress = env.common_step_counter / (iteration * 24) if iteration > 0 else 1.0
+    if progress >= 1.0:
+        return
+    probability = 0.2 + 0.4 * progress if progress <= 0.5 else 0.2 * (1.0 + math.cos(math.pi * (2.0 * progress - 1.0)))
+    slipped = (env.best_progress >= 0.4) & (env.best_progress - env.wheel_progress.sum(dim=-1) >= 0.2)
+    eligible = env.pit_envs & slipped & ~env.succeeded & ~env.assistance_attempted
+    env_ids = torch.arange(env.num_envs, device=env.device)[env_ids]
+    env_ids = env_ids[eligible[env_ids]]
+    env.assistance_attempted[env_ids] = True
+    env_ids = env_ids[torch.rand(env_ids.shape, device=env.device) < probability]
+    if env_ids.numel() == 0:
+        return
 
     # -- assistance
     # extract the used quantities
     asset = env.scene[asset_cfg.name]
-    target = env.scene.env_origins[env_ids] + target_position[env_ids]
+    target = asset.data.root_pos_w.torch[env_ids].clone()
+    platform_width = env.scene.terrain.cfg.terrain_generator.sub_terrains["pits"].platform_width
+    target[:, 0] = env.scene.env_origins[env_ids, 0] + platform_width / 2 + 0.3
+    # Standard pit tiles have their upper surface at world Z = 0.
+    target[:, 2] = asset.cfg.init_state.pos[2]
     velocity = asset.data.root_vel_w.torch[env_ids].clone()
     # compute the assisted linear velocity
     position_error = target - asset.data.root_pos_w.torch[env_ids]
@@ -58,3 +73,4 @@ def assist_climb(
     # transform angular velocity into the world frame
     velocity[:, 3:] = math_utils.quat_apply(quat, angular_velocity)
     asset.write_root_velocity_to_sim_index(root_velocity=velocity, env_ids=env_ids)
+    env.assistance_step[env_ids] = env.common_step_counter
