@@ -85,7 +85,7 @@ UNITREE_GO2_CFG = ArticulationCfg(
 
 UNITREE_GO2W_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
-        usd_path=str(RSLAB_ASSETS_DIR / "go2w/usd/go2w.usda"),
+        usd_path=str(RSLAB_ASSETS_DIR / "robots/go2w/usd/go2w.usda"),
         activate_contact_sensors=True,
         rigid_props=PhysxRigidBodyCfg(
             disable_gravity=False,

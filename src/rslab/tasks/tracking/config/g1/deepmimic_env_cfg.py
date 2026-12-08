@@ -25,7 +25,7 @@ class G1DeepMimicEnvCfg(DeepMimicEnvCfg):
     scene: G1SceneCfg = G1SceneCfg(num_envs=4096, env_spacing=5.0, replicate_physics=True)
 
     # reference motion
-    motion_file = str(RSLAB_ASSETS_DIR / "g1/dataset/loco_walk.pkl")
+    motion_file = str(RSLAB_ASSETS_DIR / "data/g1/dataset/loco_walk.pkl")
     key_bodies = ["left_ankle_roll_link", "right_ankle_roll_link", "head_link", "left_palm_link", "right_palm_link"]
 
     # actions

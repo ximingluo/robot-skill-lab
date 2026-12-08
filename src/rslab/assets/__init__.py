@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -7,5 +12,5 @@
 
 from pathlib import Path
 
-RSLAB_ASSETS_DIR = Path(__file__).resolve().parent / "data"
-"""Path to project-owned asset data."""
+RSLAB_ASSETS_DIR = Path(__file__).resolve().parent
+"""Path to project-owned robot assets and datasets."""
