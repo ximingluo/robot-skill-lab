@@ -55,6 +55,12 @@ def test_task_registrations():
         },
     }
 
+    for representation, cfg_class in (("GenCoord", "G1SuperMimicEnvCfg"), ("MaxCoord", "G1SuperMimicMaxCoordEnvCfg")):
+        expected[f"RobotSkillLab-SuperMimic-{representation}-G1"] = {
+            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "env_cfg_entry_point": (f"rslab.tasks.tracking.supermimic.config.g1.supermimic_env_cfg:{cfg_class}"),
+        }
+
     for task_id, expected_values in expected.items():
         spec = gym.spec(task_id)
         assert spec.entry_point == expected_values["entry_point"]

@@ -6,10 +6,15 @@
 *.jit filter=lfs diff=lfs merge=lfs -text
 *.hdf5 filter=lfs diff=lfs merge=lfs -text
 *.npz filter=lfs diff=lfs merge=lfs -text
+*.npy filter=lfs diff=lfs merge=lfs -text
 *.pkl filter=lfs diff=lfs merge=lfs -text
+*.csv filter=lfs diff=lfs merge=lfs -text
 *.dae filter=lfs diff=lfs merge=lfs -text
 *.stl filter=lfs diff=lfs merge=lfs -text
 *.STL filter=lfs diff=lfs merge=lfs -text
 
 *.bat text eol=crlf
 *.sh text eol=lf
+
+src/rslab/assets/data/g1/dataset/lafan_run1_subject5/** filter=lfs diff=lfs merge=lfs -text
+src/rslab/assets/data/g1/database/lafan_run1_subject5/** filter=lfs diff=lfs merge=lfs -text

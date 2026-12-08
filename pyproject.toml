@@ -48,6 +48,7 @@ torchrl = ["isaaclab-dev[torchrl]"]
 video = ["isaaclab-dev[video]"]
 viser = ["isaaclab-dev[viser]"]
 wandb = ["isaaclab-dev[wandb]"]
+supermimic = ["tensordict>=0.15", "onnx>=1.17", "isal>=1.9.1", "isaaclab-dev[importers,wandb]"]
 
 [dependency-groups]
 dev = ["codespell>=2.4", "pre-commit>=4.2", "pytest>=8.3", "ruff>=0.11"]

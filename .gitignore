@@ -4,6 +4,7 @@
 **/__pycache__/
 **/*.egg-info/
 *.py[cod]
+.cache/
 build/
 dist/
 
@@ -15,3 +16,7 @@ wandb/
 .vscode/settings.json
 .vscode/launch.json
 pyrightconfig.json
+
+# Large motion datasets are downloaded and converted locally.
+/src/rslab/assets/data/g1/dataset/bones_seed/
+/src/rslab/assets/data/g1/database/bones_seed/

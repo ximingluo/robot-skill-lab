@@ -3,8 +3,7 @@
 ## Source
 
 [DeepMimic][deepmimic-paper] 使用参考运动定义模仿目标，在物理仿真中训练控制策略。
-本仓库的实现从 [MimicKit][mimickit] 复制、适配，环境继承 Isaac Lab 3.0 的 `DirectRLEnv`。
-参考的本地 MimicKit 版本为 `a2c41528c2a34b638611f6c618e4a59f0e151179`。
+本仓库的实现从 [MimicKit][mimickit] 复制、适配，环境继承 Isaac Lab 的 `DirectRLEnv`。
 原论文代码见 [DeepMimic repository][deepmimic-code]。
 
 > 本文介绍代码结构、模块职责及数据处理流程。
@@ -86,9 +85,23 @@ motion_time = episode_length_buf * step_dt + motion_time_offset
 
 | 部分 | 处理位置 | 内容 |
 | --- | --- | --- |
-| 当前身体状态 | `char_utils.compute_char_obs()` | 根部高度、旋转、速度、关节旋转和速度、关键身体相对位置 |
-| 运动相位 | `_compute_phase_obs()` | 当前播放进度，以及可选的正弦/余弦编码 |
-| 未来参考 | `_fetch_tar_obs_data()`、`_compute_tar_obs()` | 查询未来时刻、计算 FK，再编码参考根部与身体姿态 |
+| `char_obs` | `char_utils.compute_char_obs()` | 根部高度、旋转、速度、关节旋转和速度、关键身体相对位置 |
+| `phase_obs` | `_compute_phase_obs()` | 当前播放进度，以及可选的正弦/余弦编码 |
+| `tar_obs` | `_fetch_tar_obs_data()`、`_compute_tar_obs()` | 查询未来时刻、计算 FK，再编码参考根部与身体姿态 |
+
+以下示例省略各项特征的计算，保留 `_compute_obs()` 的拼接顺序和配置条件：
+
+```python
+# char_obs、phase_obs 和 tar_obs 已完成各自的坐标变换与特征编码。
+obs_parts = [char_obs]  # 当前身体状态
+if self.cfg.enable_phase_obs:
+    obs_parts.append(phase_obs)  # 当前运动相位
+if self.cfg.enable_tar_obs:
+    obs_parts.append(tar_obs.flatten(start_dim=1))  # 展平未来参考帧及其特征
+
+obs = torch.cat(obs_parts, dim=-1)  # 沿特征维拼接，保留环境批次维
+observations = {"policy": obs}  # _get_observations() 返回的观测组
+```
 
 默认观测包含当前身体状态与运动相位，启用 `enable_tar_obs` 后，追加未来参考姿态。
 
@@ -196,6 +209,12 @@ FK 预计算部分的矩阵分别承担以下作用：
 | 旋转观测编码 | `quat_to_tan_norm()` | 将旋转后的 X、Z 基向量拼接为 6D 特征 |
 | 朝向处理 | `calc_heading()`、`heading_to_quat()`、`calc_heading_quat_inv()` | 提取 yaw，构造朝向旋转及其逆旋转 |
 | 分类采样 | `sample_categorical()` | 通过累计权重和随机数采样运动编号 |
+
+## References
+
+| 来源 | 引入版本 |
+| --- | --- |
+| [MimicKit][mimickit] | `a2c41528c2a34b638611f6c618e4a59f0e151179` |
 
 [deepmimic-paper]: https://xbpeng.github.io/projects/DeepMimic/index.html "DeepMimic: Example-Guided Deep Reinforcement Learning of Physics-Based Character Skills"
 [deepmimic-code]: https://github.com/xbpeng/DeepMimic "DeepMimic original implementation"

@@ -1,0 +1,25 @@
+SuperMimic native Isaac Lab integration
+
+Core source: /home/ximing/Axon/supermimic
+Revision: 5fb92297ab4fe3d86629d9f0c635334791bb0d5f
+License: Apache-2.0 (LICENSE in this directory).
+
+Motion loader/command and forward kinematics:
+https://github.com/HybridRobotics/mjlab_research
+Revision: 379c55e88b1dec73f93943e524a879b2ebbf45c5
+License: Apache-2.0.
+
+Modified for native Isaac Lab task managers, xyzw quaternions, USD topology,
+explicit domain parameter observations, local checkpoints, and project layout.
+The upstream differentiable dynamics, representations, FK/IK tensor algorithms,
+replay, reset sampling, BPTT and actor-critic learner implementations are retained.
+
+Upstream SuperMimic acknowledges ControlVAE (BSD-3-Clause),
+robotic_world_model (Apache-2.0), and DreamerV3 (MIT).
+Original notices present in imported sources are preserved.
+
+Offline conversion: scripts/supermimic/convert_motions.py
+Adapted from mjlab_research src/mjlab/scripts/csv_to_npz.py and pack_motions.py
+at revision 379c55e88b1dec73f93943e524a879b2ebbf45c5 (Apache-2.0).
+Interpolation and velocity differencing retained; adapted to Isaac Lab xyzw math,
+BONES-SEED CSV input, local packed output, and bounded-memory streaming.
