@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""MDP terms for balance environments."""
+"""MDP terms."""
 
 from isaaclab.utils.module import lazy_export
 
