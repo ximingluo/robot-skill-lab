@@ -83,6 +83,31 @@ def takeoff_height_exp(
     return torch.exp(-height_error / std**2) * active
 
 
+def air_ang_vel_l1(
+    env: FlipEnv,
+    axis_w: tuple[float, float, float],
+    max_ang_vel: float,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Reward signed angular velocity during the first airborne phase.
+
+    Project world-frame angular velocity onto the supplied unit rotation axis and clip
+    symmetrically to [-max_ang_vel, max_ang_vel] in rad/s. Rotation in the commanded
+    direction earns reward; reverse rotation incurs an equal penalty. The term stops
+    at the first foot contact after takeoff and stays disabled until episode reset.
+    """
+    asset = env.scene[asset_cfg.name]
+    angular_velocity = asset.data.root_ang_vel_w.torch
+    axis = angular_velocity.new_tensor(axis_w)
+    # signed rotation speed
+    axial_velocity = torch.sum(angular_velocity * axis, dim=-1)
+    # first airborne phase
+    command = env.command_manager.get_command(command_name)
+    active = (command[:, 0] > 0.0) & env.has_taken_off.bool() & ~env.has_landed
+    return axial_velocity.clamp(-max_ang_vel, max_ang_vel) * active
+
+
 def ang_vel_orthogonal_l2(
     env: ManagerBasedRLEnv, command_name: str, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
 ) -> torch.Tensor:
@@ -97,6 +122,24 @@ def ang_vel_orthogonal_l2(
     axial_velocity = torch.sum(angular_velocity * axis_b, dim=-1, keepdim=True)
     # Remove rotation about the commanded axis; penalize only the perpendicular component.
     return torch.sum(torch.square(angular_velocity - axial_velocity * axis_b), dim=-1)
+
+
+def ang_vel_orthogonal_world_l2(
+    env: ManagerBasedRLEnv,
+    axis_w: tuple[float, float, float],
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Penalize angular velocity perpendicular to a fixed world-frame axis using L2 squared kernel.
+
+    The supplied axis must be a unit vector in the world frame. It remains fixed as the
+    robot rotates, allowing rotation about that axis while penalizing the other components.
+    """
+    asset = env.scene[asset_cfg.name]
+    angular_velocity = asset.data.root_ang_vel_w.torch
+    axis = angular_velocity.new_tensor(axis_w)
+    # Remove rotation about the fixed world axis.
+    axial_velocity = torch.sum(angular_velocity * axis, dim=-1, keepdim=True)
+    return torch.sum(torch.square(angular_velocity - axial_velocity * axis), dim=-1)
 
 
 def landing_orientation_l2(

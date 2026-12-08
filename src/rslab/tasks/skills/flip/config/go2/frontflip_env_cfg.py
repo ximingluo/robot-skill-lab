@@ -17,3 +17,5 @@ class UnitreeGo2FrontFlipEnvCfg(UnitreeGo2SideFlipEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         self.commands.flip.axes = ((0.0, 1.0),)
+        self.rewards.takeoff_height_exp.params["target_height"] = 0.75
+        self.rewards.takeoff_height_exp.params["std"] = 0.5
