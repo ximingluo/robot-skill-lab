@@ -43,11 +43,13 @@ Replace the task ID as needed. Use `--rl_library` to select the training framewo
 
 ## Coding Style & Naming Conventions
 
+- Consult the [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html) first for Python
+  style decisions. Apply the project-specific Ruff and Isaac Lab conventions below.
 - Use established industry terminology for class, function, and variable names. Briefly inspect the relevant
   libraries' directory structure and naming conventions, and align with them.
-- Match comment detail to information density: explain non-obvious reasoning or logical jumps across multiple
-  lines; label routine code blocks with one or two meaningful words when useful. State the core idea directly,
-  rather than narrating obvious code or adding mechanical comments.
+- Use the density of the logic to decide where comments belong and how much detail they need. Explain a framework
+  convention, assumption, or design choice when a reader would otherwise need to consult upstream documentation
+  or reconstruct the reasoning. Let straightforward code speak for itself, regardless of block length.
 - Follow Ruff's 120-character line limit.
 - Prefer explicit code and minimal abstractions.
 - Follow Isaac Lab source conventions for all naming, comments, file organization, and architectural structure.
