@@ -3,8 +3,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-__all__ = ["joint_acc_l2"]
+__all__ = ["GamepadVelocityCommand", "joint_acc_l2"]
 
 from isaaclab.envs.mdp import *
 
+from .commands import GamepadVelocityCommand
 from .rewards import joint_acc_l2

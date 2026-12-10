@@ -120,6 +120,20 @@ uv run isaaclab play \
     --viz newton
 ```
 
+用手柄或键盘回放：
+
+```bash
+uv run python scripts/play_gamepad.py \
+    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --checkpoint latest
+```
+
+- 键盘和手柄都可随时接管：按下控制键或重新拨动摇杆即可切换。左摇杆控制移动，右摇杆控制转向。
+- 在 Newton 窗口按住 `I/K` 前进或后退，`J/L` 向左或向右横移，`U/O` 左转或右转。松键后对应速度归零。
+- 视角默认跟随机器人。按住鼠标左键拖动可环绕观察，滚轮缩放。
+- 右键双击某个部件可切换跟踪目标。
+- 点击 `Reset Episode` 手动重置。
+
 ## Benchmark
 
 使用 `scripts/benchmark.py` 对多个训练模型进行速度跟踪评测，第一个训练目录作为基准：
