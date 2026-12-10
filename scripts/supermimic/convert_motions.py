@@ -3,16 +3,6 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-# Copyright (c) 2026, ximingluo.
-# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
-# SPDX-License-Identifier: Apache-2.0
-# Adapted from HybridRobotics/mjlab_research csv_to_npz.py and pack_motions.py.
-# Revision: 379c55e88b1dec73f93943e524a879b2ebbf45c5. See src/rslab_mimic/supermimic/NOTICE.
-
 """Convert G1 LaFAN CSV or BONES-SEED archives to SuperMimic packed motions.
 
 BONES-SEED: 120 Hz, centimeters, extrinsic XYZ Euler angles and joint angles
