@@ -148,7 +148,7 @@ class SuperMimicEnvCfg(ManagerBasedRLEnvCfg):
         self.episode_length_s = 10.0
         self.sim.dt = 0.005
         self.sim.render_interval = self.decimation
-        self.sim.physics = NewtonCfg(solver_cfg=MJWarpSolverCfg(nconmax=128, njmax=1024, iterations=10))
+        self.sim.physics = NewtonCfg(solver_cfg=MJWarpSolverCfg(nconmax=128, njmax=1024, iterations=12))
 
     def play_mode(self) -> None:
         """Replay reference motions from their start without reset perturbations."""

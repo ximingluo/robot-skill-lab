@@ -81,12 +81,14 @@ class MotionLoader:
             clip_joints = [clip["joint_names"].tolist() for clip in clips]
             names = [os.path.splitext(os.path.basename(p))[0] for p in files]
 
+        # Advanced indexing copies the full arrays, even when joint order is unchanged.
         if clips:
             for clip, joints in zip(clips, clip_joints, strict=True):
-                order = [joints.index(name) for name in fk.joint_names]
-                clip["joint_pos"] = clip["joint_pos"][:, order]
-                clip["joint_vel"] = clip["joint_vel"][:, order]
-        else:
+                if joints != fk.joint_names:
+                    order = [joints.index(name) for name in fk.joint_names]
+                    clip["joint_pos"] = clip["joint_pos"][:, order]
+                    clip["joint_vel"] = clip["joint_vel"][:, order]
+        elif clip_joints[0] != fk.joint_names:
             order = [clip_joints[0].index(name) for name in fk.joint_names]
             data["joint_pos"] = data["joint_pos"][:, order]
             data["joint_vel"] = data["joint_vel"][:, order]
