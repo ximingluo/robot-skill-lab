@@ -16,7 +16,7 @@ This Python 3.12 project separates task definitions from reinforcement learning 
 - `models/`: actor and critic models, CSE/RMA/CTS auxiliary networks, and the AME terrain encoder.
 - `modules/`: reusable MLP, CNN, and temporal convolution building blocks.
 
-Registration tests live in `tests/`; `scripts/list_envs.py` wraps the Isaac Lab CLI.
+Configuration and environment tests live in `tests/`. `scripts/list_envs.py` wraps the Isaac Lab CLI.
 For development workflows and usage instructions, refer to `docs/commands.md`.
 
 ## Train & Play Commands
@@ -58,11 +58,14 @@ Replace the task ID as needed. Use `--rl_library` to select the training framewo
 
 ## Testing Guidelines
 
-Add tests only when necessary, after explaining the need and obtaining human approval.
-Prefer running existing tests. Update expectations when public behavior changes, rather
-than for routine parameter tuning. Approved tests must check meaningful behavior without
-mirroring implementation. Use `test_*.py` files and `test_*` functions for approved tests.
-Passing registration tests does not verify asset conversion, simulation, or learning.
+Verify each change thoroughly with relevant existing tests and temporary checks for
+numerical accuracy, behavior changes, or performance. Report what you verified and
+any gaps. Evaluate policy behavior separately from environment smoke tests.
+
+Keep permanent tests few and easy to maintain. Add them only for stable behavior or
+recurring bugs, after explaining the need and obtaining human approval. Test observable
+outcomes without duplicating implementation details or pinning tuning parameters.
+Use `test_*.py` files and `test_*` functions.
 
 ## Commit & Pull Request Guidelines
 
