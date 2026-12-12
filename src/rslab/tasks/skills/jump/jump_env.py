@@ -10,6 +10,7 @@ from __future__ import annotations
 import torch
 
 from isaaclab.envs import ManagerBasedRLEnv
+from isaaclab.utils.math import euler_xyz_from_quat, wrap_to_pi
 
 
 class JumpEnv(ManagerBasedRLEnv):
@@ -31,6 +32,8 @@ class JumpEnv(ManagerBasedRLEnv):
         self._has_landed = torch.zeros_like(self._active)
         self._landing_position = torch.zeros(self.num_envs, 2, device=self.device)
         self._peak_height = torch.zeros(self.num_envs, device=self.device)
+        self._yaw_rotation = torch.zeros(self.num_envs, device=self.device)
+        self._previous_heading = euler_xyz_from_quat(self._robot.data.root_quat_w.torch)[2].clone()
         # episode
         self._succeeded = torch.zeros_like(self._active)
         # assistance
@@ -43,10 +46,15 @@ class JumpEnv(ManagerBasedRLEnv):
     """
 
     @property
+    def feet_contact_force(self):
+        """Net contact force magnitude per foot, in newtons. Shape is (num_envs, 4)."""
+        forces = self._contact_sensor.data.net_forces_w.torch[:, self._feet_contact_ids]
+        return torch.linalg.vector_norm(forces, dim=-1)
+
+    @property
     def feet_contact(self):
         """Foot contact flags. Shape is (num_envs, 4)."""
-        forces = self._contact_sensor.data.net_forces_w.torch[:, self._feet_contact_ids]
-        return torch.linalg.vector_norm(forces, dim=-1) > 1.0
+        return self.feet_contact_force > 1.0
 
     @property
     def has_taken_off(self):
@@ -73,6 +81,17 @@ class JumpEnv(ManagerBasedRLEnv):
         )
 
     @property
+    def yaw_rotation(self):
+        """Signed accumulated yaw during the first flight, held after landing.
+
+        Wrap each heading increment at the pi boundary, rather than wrapping the total,
+        so complete turns retain their direction and magnitude.
+        """
+        heading = euler_xyz_from_quat(self._robot.data.root_quat_w.torch)[2]
+        increment = wrap_to_pi(heading - self._previous_heading)
+        return self._yaw_rotation + increment * (self._has_taken_off & ~self._has_landed)
+
+    @property
     def succeeded(self):
         """First landing near the target, followed by upright four-foot support."""
         command = self.command_manager.get_term("jump")
@@ -94,6 +113,8 @@ class JumpEnv(ManagerBasedRLEnv):
     def step(self, action):
         # Store the previous state; properties include the new physics state during reward evaluation.
         """Advance one control step after storing the previous task state."""
+        self._yaw_rotation.copy_(self.yaw_rotation)
+        self._previous_heading.copy_(euler_xyz_from_quat(self._robot.data.root_quat_w.torch)[2])
         self._landing_position.copy_(self.landing_position)
         self._peak_height.copy_(self.peak_height)
         self._succeeded.copy_(self.succeeded)
@@ -119,6 +140,8 @@ class JumpEnv(ManagerBasedRLEnv):
         self._has_landed[env_ids] = False
         self._landing_position[env_ids] = 0.0
         self._peak_height[env_ids] = 0.0
+        self._yaw_rotation[env_ids] = 0.0
+        self._previous_heading[env_ids] = euler_xyz_from_quat(self._robot.data.root_quat_w.torch[env_ids])[2]
         self._succeeded[env_ids] = False
         # assistance
         self.assistance_attempted[env_ids] = False

@@ -15,13 +15,6 @@ if TYPE_CHECKING:
     from ..jump_env import JumpEnv
 
 
-def takeoff_lin_vel_z(env: JumpEnv) -> torch.Tensor:
-    """Reward upward base velocity before the first takeoff, bounded at 3 m/s."""
-    active = env.command_manager.get_command("jump")[:, 0] > 0.0
-    velocity = env.scene["robot"].data.root_lin_vel_w.torch[:, 2].clamp(0.0, 3.0)
-    return velocity * active * (1.0 - env.has_taken_off)
-
-
 def jump_height_exp(env: JumpEnv, std: float) -> torch.Tensor:
     """Track world-frame base height using an exponential kernel.
 
@@ -30,6 +23,18 @@ def jump_height_exp(env: JumpEnv, std: float) -> torch.Tensor:
     """
     target = env.command_manager.get_term("jump").cfg.target_height
     error = env.scene["robot"].data.root_pos_w.torch[:, 2] - target
+    return torch.exp(-error.square() / std**2) * env.has_taken_off * ~env.has_landed
+
+
+def yaw_rotation_exp(env: JumpEnv, std: float) -> torch.Tensor:
+    """Track commanded yaw rotation during the first flight using an exponential kernel.
+
+    Rotation is measured about world Z relative to takeoff, in radians. The reward is
+    active until the first subsequent foot contact; later bounces do not reactivate it.
+    The target and ``std`` are in radians. A zero target rewards maintaining takeoff heading.
+    """
+    target = env.command_manager.get_command("jump")[:, 4]
+    error = env.yaw_rotation - target
     return torch.exp(-error.square() / std**2) * env.has_taken_off * ~env.has_landed
 
 
@@ -43,6 +48,11 @@ def landing_position_exp(env: JumpEnv, std: float) -> torch.Tensor:
     command = env.command_manager.get_term("jump")
     error = (env.landing_position - command.target_pos_w).square().sum(dim=-1)
     return torch.exp(-error / std**2) * env.has_landed
+
+
+def max_feet_contact_force(env: JumpEnv) -> torch.Tensor:
+    """Return the largest current contact force magnitude across the feet."""
+    return env.feet_contact_force.amax(dim=-1)
 
 
 def jump_success(env):

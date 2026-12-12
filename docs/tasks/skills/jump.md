@@ -40,12 +40,12 @@ isaaclab play \
 | 奖励配置项 | 权重 | 实现 | 说明 |
 | --- | --- | --- | --- |
 | `alive` | 1 | `I(not terminated)` | 奖励存活 |
+| `yaw_rotation_exp` | 0.2 | `exp(-(yaw_rotation-target_yaw)²/0.5²) × I(taken_off and not landed)` | 首次腾空期间跟踪相对起跳航向的累计转角，默认 0 rad |
 | `jump_success` | 0.5 | 首次成功 / dt | 达到跳跃成功条件，一回合只奖励一次 |
 | `assistance_cost` | -0.5 | `I(上一控制步施加辅助)/dt` | 每次辅助一次性扣 0.5 分 |
 | `joint_deviation_l1` | -0.1 | `sum(abs(q_hip-q_default))` | 约束 hip 关节偏离默认姿态 |
-| `takeoff_lin_vel_z` | 1 | `clip(vz,0,3) × I(active and not taken_off)` | 引导首次起跳 |
-| `jump_height_exp` | 1.5 | `exp(-(h-0.6)²/0.15²) × I(taken_off and not landed)` | 首次腾空阶段跟踪高度 |
-| `landing_position_exp` | 2 | `exp(-sum((p_land-target_xy)²)/0.25²) × I(landed)` | 首次落点准确度，与最高高度独立 |
+| `jump_height_exp` | 1.5 | `exp(-(h-0.6)²/0.25²) × I(taken_off and not landed)` | 首次腾空阶段跟踪高度 |
+| `landing_position_exp` | 1.5 | `exp(-sum((p_land-target_xy)²)/0.5²) × I(landed)` | 首次落点准确度，与最高高度独立 |
 | `dof_torques_l2` | -1e-5 | `sum(torque²)` | 减少关节力矩 |
 | `dof_acc_l2` | -5e-8 | `sum(joint_acc²)` | 抑制关节速度突变 |
 | `action_rate_l2` | -0.01 | `sum((action-prev_action)²)` | 平滑相邻动作 |
@@ -58,8 +58,8 @@ isaaclab play \
 
 两组均使用单帧观测，按配置顺序拼接，没有历史堆叠或高度扫描。
 
-- Actor：`policy` 组，共 49 维，按下方顺序拼接七项观测。
-- Critic：`critic` 组，共 55 维，在七项无噪声观测后依次追加 `jump_progress`、`assistance_state`。
+- Actor：`policy` 组，共 50 维，按下方顺序拼接七项观测。
+- Critic：`critic` 组，共 56 维，在七项无噪声观测后依次追加 `jump_progress`、`assistance_state`。
 - `jump_progress`：[曾腾空、曾落地、最高高度、剩余 XY 位移]，共 5 维，仅供 critic 使用。
 - `assistance_state`：[本回合是否施加过辅助]，共 1 维，仅供 critic 使用。
 
@@ -72,7 +72,7 @@ policy_obs = torch.cat(
         group_obs["joint_pos"],           # 12: Joint positions relative to default
         group_obs["joint_vel"],           # 12: Joint velocities relative to default
         group_obs["actions"],             # 12: Previous actions
-        group_obs["command"],             # 4: trigger, dx, dy, height
+        group_obs["command"],             # 5: trigger, dx, dy, height, yaw
     ],
     dim=-1,
 )

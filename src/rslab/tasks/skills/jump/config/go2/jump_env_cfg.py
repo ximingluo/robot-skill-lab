@@ -22,7 +22,7 @@ from ...jump_env_cfg import JumpEnvCfg
 class JumpCommandsCfg(CommandsCfg):
     """Commands for the jump baseline."""
 
-    jump = mdp.JumpCommandCfg(resampling_time_range=(100.0, 100.0))
+    jump = mdp.JumpCommandCfg(resampling_time_range=(100.0, 100.0), rel_standing_envs=0.0)
 
 
 @configclass
@@ -63,11 +63,22 @@ class JumpRewardsCfg(RewardsCfg):
 
     # -- task rewards
     alive = RewTerm(func=mdp.is_alive, weight=1.0)
-    takeoff_lin_vel_z = RewTerm(func=mdp.takeoff_lin_vel_z, weight=1.0)
-    jump_height_exp = RewTerm(func=mdp.jump_height_exp, weight=1.5, params={"std": 0.15})
-    landing_position_exp = RewTerm(func=mdp.landing_position_exp, weight=2.0, params={"std": 0.25})
+    jump_height_exp = RewTerm(func=mdp.jump_height_exp, weight=1.5, params={"std": 0.25})
+    landing_position_exp = RewTerm(func=mdp.landing_position_exp, weight=1.5, params={"std": 0.5})
+    yaw_rotation_exp = RewTerm(func=mdp.yaw_rotation_exp, weight=0.2, params={"std": 0.25})
     jump_success = RewTerm(func=mdp.jump_success, weight=0.5)
     # -- penalties
+    # max_feet_contact_force = RewTerm(func=mdp.max_feet_contact_force, weight=-0.01)
+    # joint_deviation_thigh_l1 = RewTerm(
+    #     func=mdp.joint_deviation_l1,
+    #     weight=-0.1,
+    #     params={"asset_cfg": SceneEntityCfg("robot", joint_names=".*_thigh_joint")},
+    # )
+    # joint_deviation_calf_l1 = RewTerm(
+    #     func=mdp.joint_deviation_l1,
+    #     weight=-0.01,
+    #     params={"asset_cfg": SceneEntityCfg("robot", joint_names=".*_calf_joint")},
+    # )
     assistance_cost = RewTerm(func=mdp.assistance_cost, weight=-0.5)
     undesired_contacts = RewTerm(
         func=mdp.undesired_contacts,

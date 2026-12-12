@@ -28,13 +28,14 @@ class JumpCommand(CommandTerm):
         """Initialize command buffers and episode metrics."""
         super().__init__(cfg, env)
         # command
-        self._command = torch.zeros(self.num_envs, 4, device=self.device)
+        self._command = torch.zeros(self.num_envs, 5, device=self.device)
         self.displacement = torch.zeros(self.num_envs, 2, device=self.device)
         self.target_pos_w = torch.zeros(self.num_envs, 2, device=self.device)
         self.trigger_time = torch.zeros(self.num_envs, device=self.device)
         self.triggered = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         # metrics
         self.metrics["landing_error"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["yaw_error"] = torch.zeros(self.num_envs, device=self.device)
 
     """
     Properties.
@@ -42,9 +43,9 @@ class JumpCommand(CommandTerm):
 
     @property
     def command(self):
-        """Trigger, heading-frame XY displacement, and world target height.
+        """Trigger, heading-frame XY displacement, world target height, and yaw rotation.
 
-        Shape is (num_envs, 4). All components remain zero before the trigger.
+        Shape is (num_envs, 5). All components remain zero before the trigger.
         """
         return self._command
 
@@ -61,10 +62,15 @@ class JumpCommand(CommandTerm):
             directions[torch.randint(len(directions), count, device=self.device)] * self.cfg.distance
         )
         # trigger state
-        self.trigger_time[env_ids] = torch.empty(count, device=self.device).uniform_(*self.cfg.trigger_time_range)
+        sampled_trigger_time = torch.empty(count, device=self.device).uniform_(*self.cfg.trigger_time_range)
+        sampled_standing = torch.rand(count, device=self.device) < self.cfg.rel_standing_envs
+        # An infinite trigger time disables both the jump command and delayed assistance.
+        self.trigger_time[env_ids] = torch.where(sampled_standing, torch.inf, sampled_trigger_time)
         self.triggered[env_ids] = False
-        self._command[env_ids] = 0.0
+        # target position
         self.target_pos_w[env_ids] = self._env.scene["robot"].data.root_pos_w.torch[env_ids, :2]
+        # command reset
+        self._command[env_ids] = 0.0
 
     def _update_command(self):
         """Lock newly triggered landing targets and publish active commands."""
@@ -84,12 +90,17 @@ class JumpCommand(CommandTerm):
         self._command[:, 0] = self.triggered.float()
         self._command[:, 1:3] = self.displacement * self.triggered[:, None]
         self._command[:, 3] = self.cfg.target_height * self.triggered
+        self._command[:, 4] = self.cfg.target_yaw * self.triggered
 
     def _update_metrics(self):
-        """Record first-landing position error in meters, with zero error before landing."""
+        """Record first-landing position and yaw errors in meters and radians.
+
+        Both metrics remain zero before landing.
+        """
         self.metrics["landing_error"] = (
             torch.linalg.vector_norm(self.target_pos_w - self._env.landing_position, dim=-1) * self._env.has_landed
         )
+        self.metrics["yaw_error"] = torch.abs(self._env.yaw_rotation - self._command[:, 4]) * self._env.has_landed
 
 
 @configclass
@@ -100,6 +111,9 @@ class JumpCommandCfg(CommandTermCfg):
     trigger_time_range: tuple[float, float] = (0.5, 1.0)
     """Trigger-time range from episode start, in seconds."""
 
+    rel_standing_envs: float = 0.0
+    """Probability of disabling the jump when commands are resampled, including at reset."""
+
     directions: tuple[tuple[float, float], ...] = ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0))
     """Candidate unit XY directions in the heading frame, sampled with equal probability."""
 
@@ -108,3 +122,6 @@ class JumpCommandCfg(CommandTermCfg):
 
     target_height: float = 0.6
     """Target base height in world coordinates, in meters."""
+
+    target_yaw: float = 0.0
+    """Signed yaw rotation from takeoff to landing about world Z, in radians."""
