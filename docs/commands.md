@@ -64,8 +64,6 @@ uv run isaaclab random_agent \
     --viz newton
 ```
 
-任务实现说明见 [Velocity](tasks/velocity.md) 和 [DeepMimic](tasks/deepmimic.md)。
-
 ## Training
 
 训练 Go2 速度跟踪策略：
