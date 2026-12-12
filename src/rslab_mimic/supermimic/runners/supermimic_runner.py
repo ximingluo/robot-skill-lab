@@ -53,6 +53,7 @@ class SuperMimicRunnerCfg:
     logger: Literal["console", "wandb"] = "console"
     export_onnx: bool = False
     wandb_project: str = "supermimic"
+    experiment_name: str = "default"
     run_name: str | None = None
     buffer_size: int = 1000
     representation: str = "gencoord"  # "gencoord" or "maxcoord"
@@ -356,8 +357,8 @@ class SuperMimicRunner:
     def _create_log_dir(self) -> Path:
         """Create and return a timestamped log directory."""
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        log_dir = Path("logs", self.task_id, timestamp)
-        log_dir.mkdir(parents=True, exist_ok=True)
+        log_dir = Path("logs", "mimic", "supermimic", self.cfg.experiment_name, timestamp)
+        log_dir.mkdir(parents=True)
         print(f"[INFO] Logging to {log_dir}")
         return log_dir
 

@@ -13,7 +13,7 @@ class G1LocoPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 32
     max_iterations = 5000
     save_interval = 50
-    experiment_name = "../deepmimic/g1"
+    experiment_name = "../mimic/deepmimic/g1"
     obs_groups = {"actor": ["policy"], "critic": ["policy"]}
     actor = RslRlMLPModelCfg(
         hidden_dims=[1024, 1024],
