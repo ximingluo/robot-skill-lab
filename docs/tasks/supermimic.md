@@ -362,7 +362,7 @@ BONES 的字段约定见 [NVIDIA G1 CSV preparation](https://github.com/NVlabs/P
 - SLERP 使用 TorchScript 编译逐帧循环，保留标量点积、分支和运算顺序，避免批量归约改变近重合四元数的判断。
 - 线速度和关节速度使用 `torch.gradient`；角速度使用跨两帧的 SO(3) 中心差分，首尾复制相邻差分结果，保持上游约定。
 - 差分逐条动作计算，不跨越动作边界；NPY 中仍保存加载器要求的 `wxyz` 四元数。
-- 保留完整动作集合，不做难度筛选，不声称与论文筛选后的训练集一致。
+- LaFAN 保留全部片段。BONES-SEED 在原始 120 Hz 数据上完成全库筛选，再按原顺序将保留的动作转换为 50 Hz。
 - 使用 ISA-L 单个后台线程解压 BONES 压缩包，按顺序流式读取，不需要先解压到磁盘，也不生成逐动作 NPZ。
 - 临时数据写入输出目录的父目录，完成后才发布 packed 目录。输出路径应为尚不存在的目录。
 
@@ -378,7 +378,27 @@ uv run --extra supermimic python scripts/supermimic/convert_motions.py \
     --output src/rslab/assets/data/g1/database/bones_seed
 ```
 
-可用 `--max_motions 100` 将前 100 条动作转换到另一个输出目录，先验证加载和训练。
+### Flat-ground filtering
+
+过滤参考 [SuperMimic 附录 E](https://arxiv.org/pdf/2610.28480#page=15)。动作名称匹配完整单词，
+并用 `content_props` 补充识别箱子、墙壁、椅子、楼梯等支撑物。过滤需要原始压缩包旁的
+`metadata/seed_metadata_v004.csv`，也可通过 `--metadata` 指定路径。
+
+MuJoCo 使用本地 G1 模型逐帧做正向运动学。满足任一条件就剔除整段动作。
+
+- 最低 link 原点连续 0.6 秒高于地面 0.20 m。
+- 最低 link 原点低于 −0.12 m，或超过 80% 的帧低于 −0.08 m。
+- 直立静止时，双脚碰撞胶囊的最低点连续 0.5 秒高于地面 0.02 m。
+
+论文未列出完整关键词及直立、静止阈值。本项目采用骨盆朝上轴与世界竖直轴点积大于 0.9、
+骨盆高度大于 0.65 m、根部线速度模长小于 0.15 m/s。剔除原因按动作写入 `rejected.json`，
+汇总见 `manifest.json`。
+
+筛选期间顺序缓存通过检查的原始姿态。筛选结束后读取缓存，重采样并计算运动速度，完成后删除缓存。
+
+### Packed motions
+
+可用 `--max_motions 100` 将处理范围限制为前 100 条原始动作，输出到新目录，先验证加载和训练。
 默认使用 4 个转换进程，可通过 `--num_workers` 调整，设为 `1` 时使用单进程。压缩包顺序读取，结果按原顺序写入，
 最多保留进程数两倍的待处理任务，避免将整个数据集加载到内存。
 输出格式直接对应 `MotionLoader` 的 packed 目录分支：
@@ -393,6 +413,7 @@ bones_seed/
 ├── joint_vel.npy
 ├── motion_ends.npy          # 每条动作的独占结束帧索引
 ├── motion_names.json
+├── rejected.json             # BONES-SEED 片段剔除原因
 ├── joint_names.json
 ├── fps.npy
 └── manifest.json            # 来源路径、转换参数、帧数和输出校验和
@@ -413,7 +434,7 @@ uv run --extra supermimic python scripts/supermimic/train.py \
     agent.actor_obs=rep_state
 ```
 
-换成 `database/bones_seed` 即选择全量库。当前 `MotionLoader` 会把全部状态加载到训练设备，
+训练 BONES-SEED 时，将 `--motion_file` 换成 `src/rslab/assets/data/g1/database/bones_seed`。当前 `MotionLoader` 会把全部状态加载到训练设备，
 packed 格式减少小文件和转换内存开销，但不会降低训练时参考轨迹的显存占用；
 先结合 `manifest.json` 中的总帧数确认设备容量。
 
