@@ -4,7 +4,7 @@
 
 ## Source
 
-- `src/rslab/tasks/skills/flip` 使用 Isaac Lab 的 Manager-based 环境。
+- `src/rslab_tasks/skills/flip` 使用 Isaac Lab 的 Manager-based 环境。
 - `FlipEnv` 维护累计转角、首次起落地和成功历史，供奖励、critic 观测及指标使用。
 
 前空翻、后空翻分别继承侧空翻配置，仅覆盖旋转轴；训练参数共用，日志名称独立:

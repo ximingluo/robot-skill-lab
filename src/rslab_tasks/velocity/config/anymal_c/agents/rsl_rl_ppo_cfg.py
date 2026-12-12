@@ -7,7 +7,7 @@ from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg, RslRlSymmetryCfg
 
-from rslab.tasks.velocity.mdp.symmetry import anymal
+from rslab_tasks.velocity.mdp.symmetry import anymal
 
 
 @configclass

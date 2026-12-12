@@ -4,7 +4,7 @@
 
 ## Source
 
-- `src/rslab/tasks/skills/climb` 使用 Isaac Lab 的 Manager-based 环境，参考 M01 `pit_zero_env_cfg.py`。
+- `src/rslab_tasks/skills/climb` 使用 Isaac Lab 的 Manager-based 环境，参考 M01 `pit_zero_env_cfg.py`。
 - `ClimbEnv` 维护上一控制步进度、最佳进度、成功及辅助记录。
 - `ClimbSceneCfg` 继承 `SkillsSceneCfg`（基于 `InteractiveSceneCfg`），统一配置地形和射线传感器。
 

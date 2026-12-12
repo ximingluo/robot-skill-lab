@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.entry-points."isaaclab.tasks"]
-rslab = "rslab.tasks"
+rslab = "rslab_tasks"
 
 [project.optional-dependencies]
 all = ["isaaclab-dev[all]"]
@@ -100,7 +100,7 @@ override-dependencies = [
 "torchvision" = { index = "pytorch-cu130" }
 
 [tool.uv.build-backend]
-module-name = ["rslab", "rslab_rl", "rslab_mimic"]
+module-name = ["rslab", "rslab_tasks", "rslab_rl", "rslab_mimic"]
 
 [tool.ruff]
 line-length = 120
@@ -110,7 +110,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["rslab", "rslab_rl", "rslab_mimic"]
+known-first-party = ["rslab", "rslab_tasks", "rslab_rl", "rslab_mimic"]
 section-order = [
     "future",
     "standard-library",

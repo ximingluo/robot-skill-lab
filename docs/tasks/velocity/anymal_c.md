@@ -2,7 +2,7 @@
 
 ## Source
 
-`src/rslab/tasks/velocity` 基于 Isaac Lab 3.0 的
+`src/rslab_tasks/velocity` 基于 Isaac Lab 3.0 的
 Manager-based 速度追踪任务复制、适配。
 
 - 目标为平面线速度和偏航角速度；每 10 秒重采样命令。

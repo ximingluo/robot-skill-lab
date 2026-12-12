@@ -2,7 +2,7 @@
 
 ## Source
 
-`src/rslab/tasks/velocity` 基于 Isaac Lab 3.0 的
+`src/rslab_tasks/velocity` 基于 Isaac Lab 3.0 的
 Manager-based 速度追踪任务复制、适配。
 Go2W 的腿轮加速度分离与腿部姿态偏离惩罚借鉴
 [robot_lab](https://github.com/fan-ziqi/robot_lab)。

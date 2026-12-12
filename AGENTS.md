@@ -2,22 +2,19 @@
 
 ## Project Structure & Module Organization
 
-This Python 3.12 project separates task definitions from reinforcement learning extensions.
-`src/rslab/` contains:
+This Python 3.12 project has four packages under `src/`.
 
-- `tasks/`: environments, shared MDP terms, robot configurations, and Gym registrations.
-  Current velocity tasks use manager-based environments and RSL-RL training configurations.
-- `assets/`: robot configurations, local model files, and upstream licenses. When adding
-  robots, keep the runtime exports and their corresponding type stubs consistent.
+- `rslab/` provides shared robot assets, actuators, environment configurations, MDP terms,
+  input devices, and visualizers. Keep robot exports and their type stubs in sync.
+- `rslab_tasks/` defines and registers Gym tasks under `skills/`, `tracking/`, and `velocity/`.
+  Keep task-specific MDP terms, robot overrides, and training configurations with their task.
+- `rslab_rl/` extends RSL-RL with algorithms, actor and critic models, and reusable neural
+  network modules under `rsl_rl/`.
+- `rslab_mimic/` implements DeepMimic and SuperMimic. Keep motion processing and imitation
+  learning logic here and configure individual tracking tasks in `rslab_tasks/tracking/`.
 
-`src/rslab_rl/` contains extensions to RSL-RL, organized under `rsl_rl/`:
-
-- `algorithms/`: PPO extensions and the two-stage RMA training algorithm.
-- `models/`: actor and critic models, CSE/RMA/CTS auxiliary networks, and the AME terrain encoder.
-- `modules/`: reusable MLP, CNN, and temporal convolution building blocks.
-
-Configuration and environment tests live in `tests/`. `scripts/list_envs.py` wraps the Isaac Lab CLI.
-For development workflows and usage instructions, refer to `docs/commands.md`.
+Configuration and environment tests live in `tests/`. See `scripts/` for command-line tools
+and `docs/commands.md` for training, playback, and development workflows.
 
 ## Train & Play Commands
 

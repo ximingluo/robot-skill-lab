@@ -11,7 +11,7 @@ from . import agents
 
 gym.register(
     id="RobotSkillLab-SideFlip-UnitreeGo2",
-    entry_point="rslab.tasks.skills.flip.flip_env:FlipEnv",
+    entry_point="rslab_tasks.skills.flip.flip_env:FlipEnv",
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.sideflip_env_cfg:UnitreeGo2SideFlipEnvCfg",
@@ -23,7 +23,7 @@ gym.register(
 
 gym.register(
     id="RobotSkillLab-FrontFlip-UnitreeGo2",
-    entry_point="rslab.tasks.skills.flip.flip_env:FlipEnv",
+    entry_point="rslab_tasks.skills.flip.flip_env:FlipEnv",
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.frontflip_env_cfg:UnitreeGo2FrontFlipEnvCfg",
@@ -35,7 +35,7 @@ gym.register(
 
 gym.register(
     id="RobotSkillLab-BackFlip-UnitreeGo2",
-    entry_point="rslab.tasks.skills.flip.flip_env:FlipEnv",
+    entry_point="rslab_tasks.skills.flip.flip_env:FlipEnv",
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.backflip_env_cfg:UnitreeGo2BackFlipEnvCfg",

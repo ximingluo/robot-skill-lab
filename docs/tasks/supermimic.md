@@ -54,7 +54,7 @@ src/rslab_mimic/supermimic/
         └── inverse_kinematics.py    # 从身体旋转和角速度恢复关节状态
 ```
 
-具体任务配置与 Gym 注册位于 `src/rslab/tasks/tracking/supermimic/`。
+具体任务配置与 Gym 注册位于 `src/rslab_tasks/tracking/supermimic/`。
 
 ## Reference data
 

@@ -31,7 +31,7 @@ from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
 from isaaclab_tasks.utils import resolve_task_config
 
 # Register project tasks with Gymnasium.
-import rslab.tasks  # noqa: F401
+import rslab_tasks  # noqa: F401
 
 # Velocity commands: (vx [m/s], vy [m/s], yaw rate [rad/s]).
 VELOCITY_COMMANDS = [

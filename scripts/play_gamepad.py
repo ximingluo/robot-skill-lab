@@ -18,7 +18,7 @@ from isaaclab_rl.entrypoints.backends import play_rsl_rl
 
 from isaaclab_tasks import utils as task_utils
 
-import rslab.tasks  # noqa: F401  -- register project tasks with Gym
+import rslab_tasks  # noqa: F401  -- register project tasks with Gym
 
 
 def main() -> None:

@@ -6,7 +6,7 @@
 
 from isaaclab.utils import configclass, replace
 
-from rslab.tasks.velocity.velocity_env_cfg import LocomotionVelocityRoughEnvCfg
+from rslab_tasks.velocity.velocity_env_cfg import LocomotionVelocityRoughEnvCfg
 
 ##
 # Pre-defined configs

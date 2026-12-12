@@ -11,7 +11,7 @@ from gymnasium.envs.registration import load_env_creator
 
 from isaaclab_tasks.utils.hydra import resolve_task_config
 
-import rslab.tasks  # noqa: F401  # Register tasks before pytest collects task IDs from Gym.
+import rslab_tasks  # noqa: F401  # Register tasks before pytest collects task IDs from Gym.
 from rslab.assets import RSLAB_ASSETS_DIR
 
 
@@ -30,7 +30,7 @@ def test_task_config(task_id, monkeypatch):
 
     # DeepMimic downloads the skeleton during configuration. Exercise asset loading in the rollout instead.
     if task_id == "RobotSkillLab-DeepMimic-G1":
-        from rslab.tasks.tracking.deepmimic.config.g1 import deepmimic_env_cfg
+        from rslab_tasks.tracking.deepmimic.config.g1 import deepmimic_env_cfg
 
         monkeypatch.setattr(deepmimic_env_cfg, "retrieve_file_path", lambda path: path)
 

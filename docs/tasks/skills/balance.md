@@ -4,7 +4,7 @@
 
 ## Source
 
-- `src/rslab/tasks/skills/balance` 使用 Isaac Lab 的 Manager-based 环境。
+- `src/rslab_tasks/skills/balance` 使用 Isaac Lab 的 Manager-based 环境。
 - `BalanceEnv` 计算足端支撑和连续平衡时间，记录本回合是否成功。
 
 | 任务 ID | 环境配置 | 日志实验名 |

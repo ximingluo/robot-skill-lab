@@ -11,7 +11,7 @@ from isaaclab.app import add_launcher_args, launch_simulation
 
 from isaaclab_tasks.utils import resolve_task_config
 
-import rslab.tasks  # noqa: F401
+import rslab_tasks  # noqa: F401
 
 
 def main() -> None:

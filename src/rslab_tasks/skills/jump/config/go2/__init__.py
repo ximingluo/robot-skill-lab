@@ -9,7 +9,7 @@ import gymnasium as gym
 
 gym.register(
     id="RobotSkillLab-Jump-UnitreeGo2",
-    entry_point="rslab.tasks.skills.jump.jump_env:JumpEnv",
+    entry_point="rslab_tasks.skills.jump.jump_env:JumpEnv",
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.jump_env_cfg:UnitreeGo2JumpEnvCfg",

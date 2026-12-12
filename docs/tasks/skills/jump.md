@@ -4,7 +4,7 @@
 
 ## Source
 
-- `src/rslab/tasks/skills/jump` 使用 Isaac Lab 的 Manager-based 环境。
+- `src/rslab_tasks/skills/jump` 使用 Isaac Lab 的 Manager-based 环境。
 - `JumpEnv` 维护首次起落地、首次落点、最高高度及成功记录，供奖励、critic 观测和指标使用。
 
 | 任务 ID | 环境配置 | 日志实验名 |

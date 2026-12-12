@@ -12,7 +12,7 @@ import torch
 from isaaclab_tasks.utils import load_cfg_from_registry
 from isaaclab_tasks.utils.hydra import resolve_presets
 
-import rslab.tasks  # noqa: F401
+import rslab_tasks  # noqa: F401
 from rslab.assets import RSLAB_ASSETS_DIR
 
 
