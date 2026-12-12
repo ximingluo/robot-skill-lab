@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -9,6 +14,7 @@ repos:
     hooks:
       - id: insert-license
         files: \.(pyi?|ya?ml)$
+        exclude: &archived_agent_cfg '^lab/.+/params/agent\.yaml$'
         args:
           - --license-filepath
           - .github/LICENSE_HEADER.txt
@@ -27,5 +33,7 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
+        # Isaac Lab serializes Python tuples in archived runner configurations.
+        exclude: *archived_agent_cfg
       - id: end-of-file-fixer
       - id: trailing-whitespace
