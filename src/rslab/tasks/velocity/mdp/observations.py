@@ -33,18 +33,12 @@ class RMAObservations(ManagerTermBase):
         model = env.sim.physics_manager.get_model()
         self.friction = wp.to_torch(robot._root_view.get_attribute("shape_material_mu", model)[:, 0])
 
-    def __call__(self, env, asset_cfg: SceneEntityCfg, feet_cfg: SceneEntityCfg, sensor_cfg: SceneEntityCfg):
+    def __call__(self, env, asset_cfg: SceneEntityCfg, feet_cfg: SceneEntityCfg, sensor_cfg: SceneEntityCfg | None):
         robot = env.scene[asset_cfg.name]
-        sensor = env.scene.sensors[sensor_cfg.name]
-        feet = robot.data.body_link_pos_w.torch[:, feet_cfg.body_ids]
-        hits = sensor.data.ray_hits_w.torch
-        distances = (feet[:, :, None, :2] - hits[:, None, :, :2]).square().sum(dim=-1)
-        indices = distances.argmin(dim=-1)
-        heights = hits[:, :, 2].gather(1, indices) - env.scene.env_origins[:, 2:3]
-        local_height = (heights * 10.0).round().amax(dim=-1, keepdim=True) / 10.0
         stiffness = torch.cat([actuator.stiffness for actuator in robot.actuators.values()], dim=-1)
         damping = torch.cat([actuator.damping for actuator in robot.actuators.values()], dim=-1)
         friction = self.friction.mean(dim=-1, keepdim=True)
+        local_height = self._terrain_height(env, feet_cfg, sensor_cfg)
         return torch.cat(
             (
                 robot.data.body_mass.torch[:, asset_cfg.body_ids],
@@ -56,6 +50,18 @@ class RMAObservations(ManagerTermBase):
             ),
             dim=-1,
         )
+
+    @staticmethod
+    def _terrain_height(env, feet_cfg, sensor_cfg):
+        if sensor_cfg is None:
+            return env.scene.env_origins.new_zeros((env.num_envs, 1))
+
+        feet = env.scene[feet_cfg.name].data.body_link_pos_w.torch[:, feet_cfg.body_ids]
+        hits = env.scene.sensors[sensor_cfg.name].data.ray_hits_w.torch
+        distances = (feet[:, :, None, :2] - hits[:, None, :, :2]).square().sum(dim=-1)
+        indices = distances.argmin(dim=-1)
+        heights = hits[:, :, 2].gather(1, indices) - env.scene.env_origins[:, 2:3]
+        return (heights * 10.0).round().amax(dim=-1, keepdim=True) / 10.0
 
 
 class HeightMap(ManagerTermBase):

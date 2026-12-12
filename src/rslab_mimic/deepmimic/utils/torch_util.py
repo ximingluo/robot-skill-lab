@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # SPDX-License-Identifier: Apache-2.0
 #
 # Modified from MimicKit (https://github.com/xbpeng/MimicKit).
@@ -133,22 +138,22 @@ def slerp(q0, q1, t):
     neg_mask = cos_half_theta < 0
     q1 = torch.where(neg_mask.unsqueeze(-1), -q1, q1)
 
-    cos_half_theta = torch.abs(cos_half_theta)
-    cos_half_theta = torch.unsqueeze(cos_half_theta, dim=-1)
-
-    half_theta = torch.acos(cos_half_theta)
-    sin_half_theta = torch.sqrt(1.0 - cos_half_theta * cos_half_theta)
-
+    cos_half_theta = torch.abs(cos_half_theta).unsqueeze(-1)
     t = t.unsqueeze(-1)
-    ratioA = torch.sin((1 - t) * half_theta) / sin_half_theta
-    ratioB = torch.sin(t * half_theta) / sin_half_theta
 
-    new_q = ratioA * q0 + ratioB * q1
+    # Both branches of torch.where are evaluated. Avoid division by zero for coincident rotations.
+    small_angle = 1.0 - cos_half_theta.square() < 1e-6
+    safe_cos = torch.where(small_angle, 0.0, cos_half_theta)
+    half_theta = torch.acos(safe_cos)
+    sin_half_theta = torch.sin(half_theta)
 
-    new_q = torch.where(sin_half_theta < 0.001, (q0 + q1) * 0.5, new_q)
-    new_q = torch.where(cos_half_theta >= 1, q0, new_q)
+    ratio_a = torch.sin((1 - t) * half_theta) / sin_half_theta
+    ratio_b = torch.sin(t * half_theta) / sin_half_theta
 
-    return new_q
+    spherical = ratio_a * q0 + ratio_b * q1
+    linear = quat_unit((1 - t) * q0 + t * q1)
+
+    return torch.where(small_angle, linear, spherical)
 
 
 def calc_heading(q):

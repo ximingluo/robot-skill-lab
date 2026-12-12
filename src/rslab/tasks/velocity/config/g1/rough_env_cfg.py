@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -5,6 +10,7 @@
 
 """Configuration for the Unitree G1 velocity-tracking environment on rough terrain."""
 
+from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
@@ -116,6 +122,31 @@ class G1RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         # scene
         self.scene.robot = replace(G1_MINIMAL_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/torso_link"
+        # The "arms" group includes the shoulders, elbows, and fingers. With PaceDCMotor,
+        # finger velocities exceeded 2,000 rad/s on the first policy step even with zero
+        # actions. Both Flat and Rough produced non-finite observations within a few steps.
+        #
+        # PaceDCMotor computes the damping torque from the current joint velocity once
+        # per simulation step (5 ms). The torque is held across the Newton substeps.
+        # If a finger reverses direction during that interval, the same torque can
+        # accelerate it in the opposite direction until the next actuator update.
+        #
+        # For an isolated joint with inertia J and damping Kd, an explicit update gives
+        # v_next = (1 - Kd * dt / J) * v. The velocity grows when Kd * dt / J > 2.
+        # With Kd = 10 and dt = 0.005 s, this ratio is 50 using only the finger armature
+        # (0.001 kg m^2). This estimate omits link inertia, joint coupling, and torque limits.
+        #
+        # Let the solver integrate the arm drives implicitly so damping can respond to
+        # velocity changes during the solve. Keep the original gains, armature, and effort
+        # limits. The entire group loses PaceDCMotor's one-step command delay. The leg
+        # and foot actuators retain it, and the shared G1 asset remains unchanged.
+        self.scene.robot.actuators["arms"] = ImplicitActuatorCfg(
+            joint_names_expr=self.scene.robot.actuators["arms"].joint_names_expr,
+            joint_effort_limit=self.scene.robot.actuators["arms"].joint_effort_limit,
+            stiffness=self.scene.robot.actuators["arms"].stiffness,
+            damping=self.scene.robot.actuators["arms"].damping,
+            armature=self.scene.robot.actuators["arms"].armature,
+        )
         # commands
         self.commands.base_velocity.vel_yaw_success_threshold = 0.8
         self.commands.base_velocity.marker_pos_offset = (0.0, 0.0, 0.75)
