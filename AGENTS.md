@@ -49,6 +49,8 @@ Replace the task ID as needed. Use `--rl_library` to select the training framewo
   or reconstruct the reasoning. Let straightforward code speak for itself, regardless of block length.
 - Follow Ruff's 120-character line limit.
 - Prefer explicit code and minimal abstractions.
+- Keep algorithm-specific logic in its own module and avoid special cases in shared code.
+- Group related statements within a function and separate distinct steps with blank lines.
 - Follow Isaac Lab source conventions for all naming, comments, file organization, and architectural structure.
 - Keep copied Isaac Lab code, comments, and configuration layout close to upstream.
 - Preserve original copyright notices.
