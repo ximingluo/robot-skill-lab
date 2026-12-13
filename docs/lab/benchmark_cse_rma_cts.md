@@ -133,16 +133,19 @@ tensorboard --logdir lab/unitree_go2_rough_cse_rma_cts
 
 ### Benchmark
 
-拉取日志后，在同一个仿真实例中评测 7 个最终模型。以下命令按时间戳展开目录，第一组为 PPO 基线。
+将 `--runs` 后的示例路径替换为自己的训练目录，第一项放基线，其余按需增减。脚本加载各目录中编号最大的 checkpoint。
 RMA 和 CTS 均使用 Student 推理。
 
 ```bash
 uv run python scripts/benchmark.py \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
-    --runs lab/unitree_go2_rough_cse_rma_cts/2026-12-13_*
+    --runs \
+        logs/rsl_rl/unitree_go2_rough/xxx_baseline \
+        logs/rsl_rl/unitree_go2_rough/xxx_cse
 ```
 
 各策略的汇总指标保存在 `logs/benchmark/<时间戳>/data/summary.csv`。完整测试条件见[策略测试说明](benchmark.md)。
+本次评测归档包含[汇总指标][eval-summary]和[逐回合数据][eval-episodes]。
 
 每个模型在 10 列地形、5 个难度等级和 10 组固定指令的全部组合上各跑 1 个回合，共 500 个回合。
 每回合最多 10 秒。先对每回合的有效步求平均误差，再对 500 个回合等权平均。完成率表示坚持到时间上限的回合占比。
@@ -166,6 +169,17 @@ uv run python scripts/benchmark.py \
   在固定指令下单独评测 Student 时，转向误差在 7 组中最高。两次测量的环境和指令也有差异，无法单独归因于蒸馏。
 
 以上结果来自随机种子 `42` 的单次训练和评测。各组完成率最多相差 5 个回合，尚未验证跨种子的稳定性。
+
+下图比较全部 500 个回合的平均跟踪误差。百分比表示相对 PPO 基线的改善幅度，正值表示误差降低。
+
+![七组策略的平面速度和转向速度误差对比](../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/plots/comparison.png)
+
+下图选取难度 5、第 0 列地形上的一个回合，比较各策略对 `vx = 0.5 m/s` 前进指令的响应。黑色虚线表示目标速度。
+
+![七组策略在固定前进指令下的纵向、侧向和转向速度响应](../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/plots/response.png)
+
+[eval-summary]: ../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/data/summary.csv
+[eval-episodes]: ../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/data/episodes.csv
 
 ## Ablations
 
@@ -224,13 +238,42 @@ isaaclab train \
     agent.actor.cts.history_length=5
 ```
 
-这三组实验沿用主实验的归档格式，最终模型均为 `model_1499.pt`。下载后可将三个运行目录传给 `scripts/benchmark.py --runs` 评测。
+#### Logs
+
+这三组实验沿用主实验的归档格式，最终模型均为 `model_1499.pt`。
 在仓库根目录运行以下命令，按需下载本实验并打开 TensorBoard：
 
 ```bash
 git lfs pull --include="lab/unitree_go2_rough_cts_history/**" --exclude=""
 tensorboard --logdir lab/unitree_go2_rough_cts_history
 ```
+
+#### Benchmark
+
+沿用主实验的评测条件，每个模型运行相同的 500 组地形与指令组合。两组 CTS 均使用 Student 推理，
+Student 编码器读取最近 5 帧，只有 actor 主干的输入帧数不同。
+
+复测时沿用[主实验的评测命令](#benchmark)，在 `--runs` 后依次传入自己的 `baseline_actor5`、`cts_actor5_student5` 和 `cts_actor1_student5` 训练目录。
+
+| 综合排名 | 运行名 | 平面速度误差 (m/s) ↓ | 转向速度误差 (rad/s) ↓ | 完成率 ↑ |
+| ---: | --- | ---: | ---: | ---: |
+| 2 | `baseline_actor5` | 0.2158 | **0.0907** | **100.0%** |
+| 3 | `cts_actor5_student5` | 0.2255 | 0.0927 | 96.4% |
+| 1 | `cts_actor1_student5` | **0.1691** | 0.1071 | 99.2% |
+
+- **单帧 actor 的平面速度跟踪最好**。相较于 5 帧 CTS，平面速度误差降低 25.0%，完成回合数从 482 增至 496。
+- **转向跟踪有所下降**。单帧 CTS 的转向误差从 0.0927 升至 0.1071 rad/s，三组中 PPO 基线的转向误差最低。
+
+本次评测归档包含[汇总指标][cts-summary]和[逐回合数据][cts-episodes]。
+
+![三组策略相对 5 帧 PPO 基线的速度跟踪误差](../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/plots/comparison.png)
+
+下图对比三组策略在难度 5、第 0 列地形上执行 `vx = 0.5 m/s` 前进指令时的速度响应。
+
+![不同 Actor 历史帧数下的纵向、侧向和转向速度响应](../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/plots/response.png)
+
+[cts-summary]: ../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/data/summary.csv
+[cts-episodes]: ../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/data/episodes.csv
 
 [cse]: https://arxiv.org/abs/2202.05481 "Concurrent Training of a Control Policy and a State Estimator for Dynamic and Robust Legged Locomotion"
 [rma]: https://arxiv.org/abs/2107.04034 "RMA: Rapid Motor Adaptation for Legged Robots"
