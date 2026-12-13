@@ -21,7 +21,9 @@ def main() -> None:
     parser.add_argument("--num_envs", type=int)
     parser.add_argument("--max_iterations", type=int)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--logger", choices=["console", "wandb"], default="console")
+    parser.add_argument(
+        "--logger", choices=["tensorboard", "console", "wandb"], help="Logging backend (default: tensorboard)"
+    )
     add_launcher_args(parser)
     args, overrides = parser.parse_known_args()
     env_cfg, runner_cfg = resolve_task_config(args.task, "supermimic_cfg_entry_point", overrides=overrides)
@@ -30,7 +32,8 @@ def main() -> None:
         "external" if runner_cfg.sampling_mode == "return" else runner_cfg.sampling_mode
     )
     env_cfg.seed = args.seed
-    runner_cfg.logger = args.logger
+    if args.logger is not None:
+        runner_cfg.logger = args.logger
     if args.num_envs is not None:
         env_cfg.scene.num_envs = args.num_envs
     if args.max_iterations is not None:

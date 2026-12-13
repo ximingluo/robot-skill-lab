@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # SPDX-License-Identifier: Apache-2.0
 # See NOTICE for upstream revisions and native Isaac Lab adaptations.
 
@@ -11,8 +16,7 @@ import torch
 
 
 class Logger:
-    """Episode statistics of the real env, logged as one W&B row and one console
-    block per log call."""
+    """Aggregate real environment statistics and format the training log."""
 
     def __init__(
         self,
@@ -20,9 +24,7 @@ class Logger:
         num_envs: int,
         max_episode_length: int,
         device: str,
-        use_wandb: bool = False,
     ) -> None:
-        self.use_wandb = use_wandb
         self.run_name = run_name
         self.num_envs = num_envs
         self.max_episode_length = max_episode_length
@@ -146,7 +148,8 @@ class Logger:
         num_collected_steps: int,
         width: int = 80,
         pad: int = 40,
-    ) -> None:
+    ) -> dict[str, float]:
+        """Print the console summary and return the same metrics for experiment tracking."""
         iteration_time = collect_time + wm_learn_time + policy_learn_time
         self.total_timesteps += num_collected_steps
         self.total_time += iteration_time
@@ -167,10 +170,6 @@ class Logger:
             row["Train/mean_reward"] = statistics.mean(self.rewbuffer)
             row["Train/mean_episode_length"] = statistics.mean(self.lenbuffer)
         row |= {k if "/" in k else f"Episode/{k}": v for k, v in extras.items()}
-        if self.use_wandb:
-            import wandb
-
-            wandb.log(row, step=iteration)
         print(
             self._build_console_log(
                 iteration,
@@ -187,3 +186,4 @@ class Logger:
             )
         )
         self.ep_extras.clear()
+        return row

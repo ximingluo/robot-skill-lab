@@ -45,12 +45,14 @@ from rslab_mimic.supermimic.utils.logger import Logger
 from rslab_mimic.supermimic.utils.wandb_artifacts import log_model_artifact
 
 if TYPE_CHECKING:
+    from torch.utils.tensorboard import SummaryWriter
+
     from isaaclab.envs import ManagerBasedRLEnv, ManagerBasedRLEnvCfg
 
 
 @configclass
 class SuperMimicRunnerCfg:
-    logger: Literal["console", "wandb"] = "console"
+    logger: Literal["tensorboard", "console", "wandb"] = "tensorboard"
     export_onnx: bool = False
     wandb_project: str = "supermimic"
     experiment_name: str = "default"
@@ -239,7 +241,6 @@ class SuperMimicRunner:
             num_envs=env.num_envs,
             max_episode_length=env.max_episode_length,
             device=device,
-            use_wandb=cfg.logger == "wandb",
         )
 
     def _init_common(self) -> None:
@@ -532,9 +533,23 @@ class SuperMimicRunner:
 
     def run(self) -> None:
         log_dir = self._create_log_dir()
-        if self.cfg.logger == "wandb":
-            self._init_wandb(log_dir)
+        if self.cfg.logger == "tensorboard":
+            from torch.utils.tensorboard import SummaryWriter
 
+            with SummaryWriter(log_dir=str(log_dir), flush_secs=10) as writer:
+                self._train(log_dir, writer)
+        elif self.cfg.logger == "wandb":
+            import wandb
+
+            self._init_wandb(log_dir)
+            try:
+                self._train(log_dir)
+            finally:
+                wandb.finish()
+        else:
+            self._train(log_dir)
+
+    def _train(self, log_dir: Path, writer: SummaryWriter | None = None) -> None:
         self.env.reset()
         self._seed_sim_history()
 
@@ -587,7 +602,7 @@ class SuperMimicRunner:
                 total_train_time = wm_learn_time + policy_learn_time
                 collect_time = elapsed_time - total_train_time
 
-                self.logger.log(
+                metrics = self.logger.log(
                     iteration=log_count,
                     total_iterations=self.cfg.max_iterations // self.cfg.log_interval,
                     collect_time=collect_time,
@@ -596,6 +611,14 @@ class SuperMimicRunner:
                     loss_dict=loss_dict,
                     num_collected_steps=num_collected_steps,
                 )
+
+                if writer is not None:
+                    for key, value in metrics.items():
+                        writer.add_scalar(key, value, global_step=step)
+                elif self.cfg.logger == "wandb":
+                    import wandb
+
+                    wandb.log(metrics, step=log_count)
 
                 log_count += 1
                 start_time = time.time()
@@ -607,7 +630,3 @@ class SuperMimicRunner:
                 self.save(log_dir)
 
         self.save(log_dir)
-        if self.cfg.logger == "wandb":
-            import wandb
-
-            wandb.finish()

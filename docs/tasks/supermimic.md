@@ -252,8 +252,9 @@ obs.update({f"goal_{name}": goal for name, goal in self._task_goal_obs.items()})
 
 - `logger.py`：汇总回合奖励、回合长度、学习损失和训练耗时，输出训练日志。
 - `wandb_artifacts.py`：处理显式请求的 artifact 下载和模型上传。
-- 默认输出：控制台日志及本地模型文件。
-- 远程记录：指定 `--logger wandb` 后启用 W&B。
+- 默认保留控制台输出，并在模型目录 `logs/mimic/supermimic/<experiment_name>/<timestamp>/` 写入 TensorBoard 事件。
+  使用 `uv run tensorboard --logdir logs/mimic/supermimic` 查看曲线，横轴为训练迭代数。
+- 使用 `--logger console` 仅输出控制台日志，或使用 `--logger wandb` 切换到 W&B。
 
 ## Train and play
 
@@ -429,7 +430,6 @@ uv run --extra supermimic python scripts/supermimic/train.py \
     --motion_file src/rslab/assets/data/g1/database/lafan_run1_subject5 \
     --num_envs 2048 \
     --max_iterations 100000 \
-    --logger console \
     env.sim.physics.solver_cfg.iterations=20 \
     agent.actor_obs=rep_state
 ```
