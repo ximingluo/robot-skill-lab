@@ -11,20 +11,37 @@
 """Configuration for the Unitree Go2W velocity-tracking environment on rough terrain."""
 
 from isaaclab.managers import CurriculumTermCfg as CurrTerm
+from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
+from isaaclab.utils.noise import UniformNoiseCfg as Unoise
 
 from rslab.assets.robots.unitree import UNITREE_GO2W_CFG
 
 from ... import mdp
 from ...velocity_env_cfg import (
     ActionsCfg,
-    AsymmetricObservationsCfg,
     CurriculumCfg,
+    EstimationObservationsCfg,
     LocomotionVelocityRoughEnvCfg,
     RewardsCfg,
 )
+
+
+def leg_joint_pos() -> ObsTerm:
+    """Exclude continuous wheel angles from posture observations."""
+    return ObsTerm(
+        func=mdp.joint_pos_rel,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"])},
+        noise=Unoise(n_min=-0.01, n_max=0.01),
+    )
+
+
+@configclass
+class UnitreeGo2WObservationsCfg(EstimationObservationsCfg):
+    policy: EstimationObservationsCfg.PolicyCfg = EstimationObservationsCfg.PolicyCfg(joint_pos=leg_joint_pos())
+    critic: EstimationObservationsCfg.CriticCfg = EstimationObservationsCfg.CriticCfg(joint_pos=leg_joint_pos())
 
 
 @configclass
@@ -86,7 +103,7 @@ class UnitreeGo2WCurriculumCfg(CurriculumCfg):
 class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
     """Configuration for the Unitree Go2W velocity-tracking environment on rough terrain."""
 
-    observations: AsymmetricObservationsCfg = AsymmetricObservationsCfg()
+    observations: UnitreeGo2WObservationsCfg = UnitreeGo2WObservationsCfg()
     actions: UnitreeGo2WActionsCfg = UnitreeGo2WActionsCfg()
     rewards: UnitreeGo2WRewards = UnitreeGo2WRewards()
     curriculum: UnitreeGo2WCurriculumCfg = UnitreeGo2WCurriculumCfg()
@@ -108,11 +125,6 @@ class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         # actions
         self.actions.joint_pos.scale = 0.25
         self.actions.joint_pos.joint_names = [".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]
-        # observations: continuous wheel angles are not posture coordinates.
-        for group in (self.observations.policy, self.observations.critic):
-            group.joint_pos.params["asset_cfg"] = SceneEntityCfg(
-                "robot", joint_names=self.actions.joint_pos.joint_names
-            )
         # rewards
         self.rewards.feet_air_time.params["sensor_cfg"].body_names = ".*_foot"
         self.rewards.feet_air_time.weight = 0.0

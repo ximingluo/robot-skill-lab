@@ -12,9 +12,21 @@ from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
 
+from .rsl_rl_aux_cfg import CSECfg, CTSCfg, RMACfg
+
 
 @configclass
-class UnitreeGo2WRoughPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+class ActorCfg(RslRlMLPModelCfg):
+    class_name = "rslab_rl.rsl_rl.models.actor:Actor"
+    history_length: int = 5
+    input_branches: dict = {}
+    cse: CSECfg = CSECfg()
+    rma: RMACfg = RMACfg()
+    cts: CTSCfg = CTSCfg()
+
+
+@configclass
+class UnitreeGo2WPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 3000
     save_interval = 50
@@ -48,7 +60,25 @@ class UnitreeGo2WRoughPPORunnerCfg(RslRlOnPolicyRunnerCfg):
 
 
 @configclass
-class UnitreeGo2WFlatPPORunnerCfg(UnitreeGo2WRoughPPORunnerCfg):
+class UnitreeGo2WRoughPPORunnerCfg(UnitreeGo2WPPORunnerCfg):
+    # All modules off: blind history PPO baseline with a privileged critic.
+    obs_groups = {"actor": ["policy"], "critic": ["critic"]}
+    actor = ActorCfg(
+        hidden_dims=[512, 256, 128],
+        activation="elu",
+        obs_normalization=False,
+        distribution_cfg=RslRlMLPModelCfg.GaussianDistributionCfg(init_std=1.0),
+    )
+
+    def __post_init__(self):
+        super().__post_init__()
+
+        # Keep the shared PPO settings; only select the auxiliary training implementation.
+        self.algorithm.class_name = "rslab_rl.rsl_rl.algorithms.ppo:PPO"
+
+
+@configclass
+class UnitreeGo2WFlatPPORunnerCfg(UnitreeGo2WPPORunnerCfg):
     def __post_init__(self):
         super().__post_init__()
 
