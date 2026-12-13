@@ -69,15 +69,14 @@ uv run isaaclab play \
 
 两组均使用单帧观测，按配置顺序拼接，没有历史堆叠或高度扫描。
 
-- Actor：`policy` 组，共 48 维，按下方顺序拼接七项观测。
-- Critic：`critic` 组，共 52 维，在七项无噪声观测后依次追加 `flip_progress`、`assistance_state`。
+- Actor：`policy` 组，共 45 维，按下方顺序拼接六项观测。
+- Critic：`critic` 组，共 52 维，先读取机身系线速度 `base_lin_vel`，再读取下方六项无噪声观测，最后追加 `flip_progress`、`assistance_state`。
 - `flip_progress`：[累计转角、曾腾空、曾落地]，共 3 维，仅供 critic 使用。
 - `assistance_state`：[待辅助概率或已辅助标志]，共 1 维，仅供 critic 使用。
 
 ```python
 policy_obs = torch.cat(
     [
-        group_obs["base_lin_vel"],        # 3: Base-frame linear velocity
         group_obs["base_ang_vel"],        # 3: Base-frame angular velocity
         group_obs["projected_gravity"],   # 3: Projected gravity in the base frame
         group_obs["flip_command"],        # 3: trigger, axis_x, axis_y
@@ -91,7 +90,7 @@ policy_obs = torch.cat(
 
 | Observation | Actor training noise (uniform) | Critic noise |
 | --- | --- | --- |
-| `base_lin_vel` | `[-0.1, 0.1]` | None |
+| `base_lin_vel` | Not included | None |
 | `base_ang_vel` | `[-0.2, 0.2]` | None |
 | `projected_gravity` | `[-0.05, 0.05]` | None |
 | `joint_pos` | `[-0.01, 0.01]` | None |

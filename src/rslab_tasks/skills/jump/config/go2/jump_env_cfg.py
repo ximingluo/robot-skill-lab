@@ -103,6 +103,8 @@ class UnitreeGo2JumpEnvCfg(JumpEnvCfg):
         # scene
         self.scene.robot = replace(UNITREE_GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.episode_length_s = 5.0
+        # observations
+        self.observations.policy.base_lin_vel = None
         # reset
         self.events.reset_base.params["pose_range"] = {}
         self.events.add_base_mass = None

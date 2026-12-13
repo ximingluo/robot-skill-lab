@@ -32,7 +32,7 @@ class UnitreeGo2WFlatEnvCfg(UnitreeGo2WRoughEnvCfg):
         self.scene.terrain.terrain_generator = None
         self.scene.height_scanner = None
         # observations
-        self.observations.policy.height_scan = None
+        self.observations.critic.height_scan = None
         # rewards
         self.rewards.flat_orientation_l2.weight = -2.5
         self.rewards.feet_air_time.weight = 0.0

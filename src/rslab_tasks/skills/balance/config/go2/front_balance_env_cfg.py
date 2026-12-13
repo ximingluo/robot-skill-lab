@@ -32,7 +32,8 @@ class BalanceCommandsCfg(CommandsCfg):
         ranges=mdp.BalanceCommandCfg.Ranges(
             lin_vel_x=(-0.5, 0.5),
             lin_vel_y=(-0.25, 0.25),
-            ang_vel_z=(-1.0, 1.0)),
+            ang_vel_z=(-1.0, 1.0),
+        ),
     )
 
 
@@ -114,6 +115,8 @@ class UnitreeGo2FrontBalanceEnvCfg(BalanceEnvCfg):
         # scene
         self.scene.robot = replace(UNITREE_GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.episode_length_s = 10.0
+        # observations
+        self.observations.policy.base_lin_vel = None
         # reset
         self.events.reset_base.params["pose_range"] = {}
         self.events.add_base_mass = None

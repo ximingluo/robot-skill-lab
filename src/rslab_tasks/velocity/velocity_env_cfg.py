@@ -194,25 +194,13 @@ class ObservationsCfg:
 
 
 @configclass
-class EstimationObservationsCfg:
-    """Policy history, privileged critic inputs, and targets for state estimation.
-
-    Tasks opt in to these groups when using CSE, RMA, or CTS. Robot-specific
-    observation terms can be overridden by subclassing this configuration.
-    """
+class AsymmetricObservationsCfg(ObservationsCfg):
+    """Reserve measured base velocity and terrain heights for the critic."""
 
     @configclass
     class PolicyCfg(ObservationsCfg.PolicyCfg):
-        """One shared 25-frame history; policy and estimators select their own windows."""
-
         base_lin_vel = None
         height_scan = None
-
-        def __post_init__(self):
-            super().__post_init__()
-            self.history_length = 25
-            self.history_order = "time"
-            self.flatten_history_dim = False
 
     @configclass
     class CriticCfg(ObservationsCfg.PolicyCfg):
@@ -221,6 +209,24 @@ class EstimationObservationsCfg:
         def __post_init__(self):
             super().__post_init__()
             self.enable_corruption = False
+
+    policy: PolicyCfg = PolicyCfg()
+    critic: CriticCfg = CriticCfg()
+
+
+@configclass
+class EstimationObservationsCfg(AsymmetricObservationsCfg):
+    """Add observation history and supervision for the auxiliary networks."""
+
+    @configclass
+    class PolicyCfg(AsymmetricObservationsCfg.PolicyCfg):
+        """One shared 25-frame history; policy and estimators select their own windows."""
+
+        def __post_init__(self):
+            super().__post_init__()
+            self.history_length = 25
+            self.history_order = "time"
+            self.flatten_history_dim = False
 
     @configclass
     class EstimatorTargetsCfg(ObsGroup):
@@ -250,7 +256,6 @@ class EstimationObservationsCfg:
             self.concatenate_terms = True
 
     policy: PolicyCfg = PolicyCfg()
-    critic: CriticCfg = CriticCfg()
     estimator_targets: EstimatorTargetsCfg = EstimatorTargetsCfg()
     rma_obs: RMAObsCfg = RMAObsCfg()
 

@@ -232,6 +232,8 @@ class UnitreeGo2WClimbEnvCfg(ClimbEnvCfg):
         # actions
         self.actions.joint_pos.joint_names = [".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]
         self.actions.joint_pos.scale = 0.25
+        # observations
+        self.observations.policy.base_lin_vel = None
         for group in (self.observations.policy, self.observations.critic):
             group.joint_pos.params["asset_cfg"] = replace(LEGS)
         # reset

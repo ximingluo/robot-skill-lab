@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 # Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
@@ -50,24 +55,29 @@ def compute_symmetric_states(
     # observations
     if obs is not None:
         batch_size = obs.batch_size[0]
-        # since we have 4 different symmetries, we need to augment the batch size by 4
+        # Repeat the original batch for the four symmetries, leaving the first copy unchanged.
         obs_aug = obs.repeat(4)
 
-        # policy observation group
-        # -- original
-        obs_aug["policy"][:batch_size] = obs["policy"][:]
-        # -- left-right
-        obs_aug["policy"][batch_size : 2 * batch_size] = _transform_policy_obs_left_right(
-            env.unwrapped, obs["policy"], joint_names
-        )
-        # -- front-back
-        obs_aug["policy"][2 * batch_size : 3 * batch_size] = _transform_policy_obs_front_back(
-            env.unwrapped, obs["policy"], joint_names
-        )
-        # -- diagonal
-        obs_aug["policy"][3 * batch_size :] = _transform_policy_obs_front_back(
-            env.unwrapped, obs_aug["policy"][batch_size : 2 * batch_size], joint_names
-        )
+        # policy and critic observation groups
+        for group in ("policy", "critic"):
+            if group not in obs:
+                continue
+            terms = tuple(env.unwrapped.observation_manager.active_terms[group])
+
+            # -- left-right
+            obs_aug[group][batch_size : 2 * batch_size] = _transform_observations_left_right(
+                obs[group], terms, joint_names
+            )
+
+            # -- front-back
+            obs_aug[group][2 * batch_size : 3 * batch_size] = _transform_observations_front_back(
+                obs[group], terms, joint_names
+            )
+
+            # -- diagonal
+            obs_aug[group][3 * batch_size :] = _transform_observations_front_back(
+                obs_aug[group][batch_size : 2 * batch_size], terms, joint_names
+            )
     else:
         obs_aug = None
 
@@ -97,50 +107,49 @@ Symmetry functions for observations.
 """
 
 
-def _transform_policy_obs_left_right(
-    env: ManagerBasedRLEnv, obs: torch.Tensor, joint_names: tuple[str, ...]
+def _transform_observations_left_right(
+    obs: torch.Tensor, terms: tuple[str, ...], joint_names: tuple[str, ...]
 ) -> torch.Tensor:
     """Apply a left-right symmetry transformation to the observation tensor.
 
-    This function modifies the given observation tensor by applying transformations
-    that represent a symmetry with respect to the left-right axis. This includes
-    negating certain components of the linear and angular velocities, projected gravity,
-    velocity commands, and flipping the joint positions, joint velocities, and last actions
-    for the ANYmal robot. Additionally, if height-scan data is present, it is flipped
-    along the relevant dimension.
+    This function negates the components of angular velocity, projected gravity,
+    and velocity commands that change sign under left-right reflection. It also
+    mirrors joint positions, joint velocities, and last actions for the ANYmal robot.
+    The critic additionally observes base linear velocity, which is reflected
+    along the same axis. If a height scan is present, the grid rows are reversed.
 
     Args:
-        env: The environment instance from which the observation is obtained.
-        obs: The observation tensor to be transformed.
+        obs: The policy or critic observation tensor to be transformed.
+        terms: The active observation terms in the group's concatenation order.
         joint_names: The robot's joint names, in the order of the joint observations.
 
     Returns:
         The transformed observation tensor with left-right symmetry applied.
     """
-    perm, sign = _policy_obs_symmetry("left_right", obs.shape[1], _has_height_scan(env), joint_names, str(obs.device))
+    perm, sign = _obs_symmetry("left_right", terms, joint_names, str(obs.device))
     return obs[:, perm] * sign
 
 
-def _transform_policy_obs_front_back(
-    env: ManagerBasedRLEnv, obs: torch.Tensor, joint_names: tuple[str, ...]
+def _transform_observations_front_back(
+    obs: torch.Tensor, terms: tuple[str, ...], joint_names: tuple[str, ...]
 ) -> torch.Tensor:
-    """Applies a front-back symmetry transformation to the observation tensor.
+    """Apply a front-back symmetry transformation to the observation tensor.
 
-    This function modifies the given observation tensor by applying transformations
-    that represent a symmetry with respect to the front-back axis. This includes negating
-    certain components of the linear and angular velocities, projected gravity, velocity commands,
-    and flipping the joint positions, joint velocities, and last actions for the ANYmal robot.
-    Additionally, if height-scan data is present, it is flipped along the relevant dimension.
+    This function negates the components of angular velocity, projected gravity,
+    and velocity commands that change sign under front-back reflection. It also
+    mirrors joint positions, joint velocities, and last actions for the ANYmal robot.
+    The critic additionally observes base linear velocity, which is reflected
+    along the same axis. If a height scan is present, the grid columns are reversed.
 
     Args:
-        env: The environment instance from which the observation is obtained.
-        obs: The observation tensor to be transformed.
+        obs: The policy or critic observation tensor to be transformed.
+        terms: The active observation terms in the group's concatenation order.
         joint_names: The robot's joint names, in the order of the joint observations.
 
     Returns:
         The transformed observation tensor with front-back symmetry applied.
     """
-    perm, sign = _policy_obs_symmetry("front_back", obs.shape[1], _has_height_scan(env), joint_names, str(obs.device))
+    perm, sign = _obs_symmetry("front_back", terms, joint_names, str(obs.device))
     return obs[:, perm] * sign
 
 
@@ -213,11 +222,6 @@ _NEGATED_JOINTS = {"left_right": ("HAA",), "front_back": ("HFE", "KFE")}
 _HEIGHT_SCAN_FLIP_DIM = {"left_right": 0, "front_back": 1}
 
 
-def _has_height_scan(env: ManagerBasedRLEnv) -> bool:
-    """Whether the policy observation contains the height scan."""
-    return "height_scan" in env.observation_manager.active_terms["policy"]
-
-
 def _joint_permutation(kind: str, joint_names: tuple[str, ...]) -> tuple[list[int], list[float]]:
     """Source joint index and sign of each joint for a transform, resolved from the joint names."""
     perm = [joint_names.index(name[:2].translate(_JOINT_SWAPS[kind]) + name[2:]) for name in joint_names]
@@ -233,22 +237,25 @@ def _joint_symmetry(kind: str, joint_names: tuple[str, ...], device: str) -> tup
 
 
 @functools.cache
-def _policy_obs_symmetry(
-    kind: str, num_obs: int, height_scan: bool, joint_names: tuple[str, ...], device: str
+def _obs_symmetry(
+    kind: str, terms: tuple[str, ...], joint_names: tuple[str, ...], device: str
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Column permutation and signs of a transform over the policy observation, cached per joint order and device."""
-    perm = list(range(num_obs))
-    sign = [1] * num_obs
-    sign[:12] = _BASE_SIGNS[kind]
-    # joint positions, joint velocities, and last actions
+    """Column permutation and signs cached per observation layout, joint order, and device."""
+    # The policy omits the first three columns of the critic's base observations (linear velocity).
+    sign = list(_BASE_SIGNS[kind] if "base_lin_vel" in terms else _BASE_SIGNS[kind][3:])
+    perm = list(range(len(sign)))
+    # Joint positions, joint velocities, and last actions follow the base observations.
     joint_perm, joint_sign = _joint_permutation(kind, joint_names)
-    for start in (12, 24, 36):
-        perm[start : start + 12] = [start + joint for joint in joint_perm]
-        sign[start : start + 12] = joint_sign
-    # note: this is hard-coded for grid-pattern of ordering "xy" and size (1.6, 1.0)
-    if height_scan:
-        grid = torch.arange(48, 235).view(11, 17).flip(dims=[_HEIGHT_SCAN_FLIP_DIM[kind]])
-        perm[48:235] = grid.flatten().tolist()
+    for _ in range(3):
+        start = len(perm)
+        perm.extend(start + joint for joint in joint_perm)
+        sign.extend(joint_sign)
+    if "height_scan" in terms:
+        # The (11, 17) shape assumes an xy grid with size (1.6, 1.0) and resolution 0.1.
+        start = len(perm)
+        grid = torch.arange(start, start + 187).view(11, 17).flip(dims=[_HEIGHT_SCAN_FLIP_DIM[kind]])
+        perm.extend(grid.flatten().tolist())
+        sign.extend([1] * grid.numel())
     return (
         torch.tensor(perm, dtype=torch.long, device=device),
         torch.tensor(sign, device=device),

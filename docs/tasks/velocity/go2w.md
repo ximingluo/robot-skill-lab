@@ -31,26 +31,25 @@ Go2W 的腿轮加速度分离与腿部姿态偏离惩罚借鉴
 
 ## Observations
 
-Actor、critic 共用 `policy` 观测组。管理器按配置顺序拼接。
+Actor 读取单帧 `policy` 观测，共 53 维，按下方顺序拼接。
 
 ```python
 # group_obs 中的各项已完成配置的噪声、裁剪等处理。
 obs = torch.cat(
     [
-        group_obs["base_lin_vel"],       # 机身系线速度
         group_obs["base_ang_vel"],       # 机身系角速度
         group_obs["projected_gravity"],  # 机身系重力投影
         group_obs["velocity_commands"],  # 平面线速度与偏航角速度命令
         group_obs["joint_pos"],          # 相对默认位置；Go2W 仅含腿关节
         group_obs["joint_vel"],          # 相对默认速度；Go2W 包含轮速
         group_obs["actions"],            # 上一步动作
-        group_obs["height_scan"],        # 地形高度扫描，仅 Rough
     ],
     dim=-1,  # 沿特征维拼接，保留环境批次维
 )
 ```
 
-训练时为速度、重力、关节状态和高度扫描加入均匀噪声。
+训练时为 Actor 的角速度、重力投影和关节状态加入均匀噪声。
+Critic 读取无噪声的 `critic` 组，在上述观测前加入 `base_lin_vel`，Rough 还在末尾加入 `height_scan`。
 
 ## Curriculum
 

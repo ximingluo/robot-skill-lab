@@ -63,15 +63,14 @@ isaaclab play \
 
 两组均使用单帧观测，按配置顺序拼接，没有历史堆叠。高度扫描仅供 critic 使用。
 
-- Actor：`policy` 组，共 56 维，按下方顺序拼接七项观测。
-- Critic：`critic` 组，共 250 维，在七项无噪声观测后依次追加 `height_scan`、`climb_progress`。
+- Actor：`policy` 组，共 53 维，按下方顺序拼接六项观测。
+- Critic：`critic` 组，共 250 维，先读取机身系线速度 `base_lin_vel`，再读取下方六项无噪声观测，最后追加 `height_scan`、`climb_progress`。
 - `height_scan`：[地形高度扫描，裁剪至 [-2, 2]]，共 187 维，仅供 critic 使用。
 - `climb_progress`：[四轮进度、成功、辅助标志、坑深]，共 7 维，仅供 critic 使用。
 
 ```python
 policy_obs = torch.cat(
     [
-        group_obs["base_lin_vel"],        # 3: Base-frame linear velocity
         group_obs["base_ang_vel"],        # 3: Base-frame angular velocity
         group_obs["projected_gravity"],   # 3: Projected gravity in the base frame
         group_obs["joint_pos"],           # 12: Joint positions relative to default
@@ -85,7 +84,7 @@ policy_obs = torch.cat(
 
 | Observation | Actor training noise (uniform) | Critic noise |
 | --- | --- | --- |
-| `base_lin_vel` | `[-0.1, 0.1]` | None |
+| `base_lin_vel` | Not included | None |
 | `base_ang_vel` | `[-0.2, 0.2]` | None |
 | `projected_gravity` | `[-0.05, 0.05]` | None |
 | `joint_pos` | `[-0.01, 0.01]` | None |

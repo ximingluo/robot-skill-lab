@@ -19,6 +19,7 @@ from rslab.assets.robots.unitree import G1_MINIMAL_CFG
 
 from ... import mdp
 from ...velocity_env_cfg import (
+    AsymmetricObservationsCfg,
     LocomotionVelocityRoughEnvCfg,
     RewardsCfg,
 )
@@ -112,6 +113,7 @@ class G1Rewards(RewardsCfg):
 class G1RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
     """Configuration for the Unitree G1 velocity-tracking environment on rough terrain."""
 
+    observations: AsymmetricObservationsCfg = AsymmetricObservationsCfg()
     rewards: G1Rewards = G1Rewards()
 
     def __post_init__(self):

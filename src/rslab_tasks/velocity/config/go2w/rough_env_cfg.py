@@ -18,7 +18,13 @@ from isaaclab.utils import configclass, replace
 from rslab.assets.robots.unitree import UNITREE_GO2W_CFG
 
 from ... import mdp
-from ...velocity_env_cfg import ActionsCfg, CurriculumCfg, LocomotionVelocityRoughEnvCfg, RewardsCfg
+from ...velocity_env_cfg import (
+    ActionsCfg,
+    AsymmetricObservationsCfg,
+    CurriculumCfg,
+    LocomotionVelocityRoughEnvCfg,
+    RewardsCfg,
+)
 
 
 @configclass
@@ -80,6 +86,7 @@ class UnitreeGo2WCurriculumCfg(CurriculumCfg):
 class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
     """Configuration for the Unitree Go2W velocity-tracking environment on rough terrain."""
 
+    observations: AsymmetricObservationsCfg = AsymmetricObservationsCfg()
     actions: UnitreeGo2WActionsCfg = UnitreeGo2WActionsCfg()
     rewards: UnitreeGo2WRewards = UnitreeGo2WRewards()
     curriculum: UnitreeGo2WCurriculumCfg = UnitreeGo2WCurriculumCfg()
@@ -102,9 +109,10 @@ class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.actions.joint_pos.scale = 0.25
         self.actions.joint_pos.joint_names = [".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]
         # observations: continuous wheel angles are not posture coordinates.
-        self.observations.policy.joint_pos.params["asset_cfg"] = SceneEntityCfg(
-            "robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]
-        )
+        for group in (self.observations.policy, self.observations.critic):
+            group.joint_pos.params["asset_cfg"] = SceneEntityCfg(
+                "robot", joint_names=self.actions.joint_pos.joint_names
+            )
         # rewards
         self.rewards.feet_air_time.params["sensor_cfg"].body_names = ".*_foot"
         self.rewards.feet_air_time.weight = 0.0
