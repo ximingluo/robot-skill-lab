@@ -14,7 +14,7 @@ repos:
     hooks:
       - id: insert-license
         files: \.(pyi?|ya?ml)$
-        exclude: &archived_agent_cfg '^lab/.+/params/agent\.yaml$'
+        exclude: &archived_cfg '^lab/.+/params/(agent|env)\.yaml$'
         args:
           - --license-filepath
           - .github/LICENSE_HEADER.txt
@@ -33,7 +33,7 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
-        # Isaac Lab serializes Python tuples in archived runner configurations.
-        exclude: *archived_agent_cfg
+        # Isaac Lab serializes Python objects in archived agent and environment configurations.
+        exclude: *archived_cfg
       - id: end-of-file-fixer
       - id: trailing-whitespace

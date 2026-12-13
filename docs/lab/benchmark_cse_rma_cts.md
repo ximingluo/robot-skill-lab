@@ -1,24 +1,31 @@
 # 辅助网络基准测试
 
-> 对比辅助网络单独及组合使用的效果，评估其对学习效率、训练稳定性和运动能力的影响。
+> 比较不同辅助网络对 Go2 速度跟踪的影响，区分训练表现和最终策略的跟踪能力。
 
-测试基于 Go2 Rough 速度跟踪任务，比较 PPO 基线、CSE、RMA、CTS 和 CSE + RMA 五组策略。
-基线 actor 使用本体观测历史，critic 使用特权观测。
-
+测试基于 Go2 Rough 速度跟踪任务，包含 PPO 基线与 CSE、RMA、CTS、CSE + RMA 四种辅助网络配置。
 网络结构与参数配置参考 [CSE][cse]、[RMA][rma] 和 [CTS][cts] 原论文，并适配本项目的 Go2 训练任务。
-CSE 估计显式状态，RMA 从观测历史预测特权隐变量，CTS 在不同环境中分别使用教师与学生特征。
 
-## Training
+各组 critic 使用相同的特权观测。推理时，actor 和辅助网络只读取本体观测历史。
+隐变量括号中的帧数表示 Student 编码器使用的本体观测历史长度。
 
-在项目根目录运行。以下命令使用当前默认的 4096 个并行环境、1500 次训练迭代，
-随机种子统一为 `42`。各组保持相同的奖励、地形和 PPO 参数，使用 `run_name` 区分运行。
-如需调整环境数或训练预算，应对所有对比组使用相同设置。
+| 配置 | Actor 输入 | 对比目的 |
+| --- | --- | --- |
+| PPO | 本体观测（5 帧） | 盲走基线 |
+| CSE | 本体观测（5 帧）+ 估计线速度 | 显式状态估计 |
+| RMA | 本体观测（5 帧）+ 隐变量（25 帧） | 两阶段隐变量学习 |
+| CTS | 本体观测（1 帧）+ 隐变量（5 帧） | 并行师生训练 |
+| CSE + RMA | 本体观测（5 帧）+ 估计线速度 + 隐变量（25 帧） | 显式与隐式估计的组合 |
+
+## command
+
+在项目根目录运行。CSE、RMA、CTS 默认关闭，通过 `agent.run_name` 区分各组实验。
+各组使用 4096 个并行环境，随机种子为 `42`。基线、CSE 和 CTS 训练 1500 轮。
+RMA 和 CSE + RMA 各比较两种训练预算，前 1000 或 1500 轮用 PPO 训练 Teacher，
+随后冻结策略，用 500 轮训练 Student。运行名中的 `_2000` 表示总轮次。
 
 日志统一保存在 `logs/rsl_rl/unitree_go2_rough/<时间戳>_<run_name>/`，
 每次运行的实际配置记录在 `params/agent.yaml` 和 `params/env.yaml` 中。
 复测时同时记录项目与 Isaac Lab 的 commit、依赖版本及硬件环境。
-
-CSE、RMA、CTS 默认关闭。actor 主干默认读 5 帧。主实验中仅 CTS 组显式设为 1 帧，其 student encoder 仍读 5 帧。
 
 ```bash
 # baseline
@@ -40,11 +47,23 @@ uv run isaaclab train \
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
-    --max_iterations 2000 \
+    --max_iterations 1500 \
     agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
     agent.run_name=rma \
-    agent.actor.rma.enabled=true
+    agent.actor.rma.enabled=true \
+    agent.actor.rma.teacher_iterations=1000
+
+# rma_2000
+uv run isaaclab train \
+    --rl_library rsl_rl \
+    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --max_iterations 2000 \
+    agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
+    agent.seed=42 \
+    agent.run_name=rma_2000 \
+    agent.actor.rma.enabled=true \
+    agent.actor.rma.teacher_iterations=1500
 
 # cts
 uv run isaaclab train \
@@ -59,37 +78,100 @@ uv run isaaclab train \
 uv run isaaclab train \
     --rl_library rsl_rl \
     --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
-    --max_iterations 2000 \
+    --max_iterations 1500 \
     agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
     agent.run_name=cse_rma \
     agent.actor.cse.enabled=true \
-    agent.actor.rma.enabled=true
+    agent.actor.rma.enabled=true \
+    agent.actor.rma.teacher_iterations=1000
+
+# cse_rma_2000
+uv run isaaclab train \
+    --rl_library rsl_rl \
+    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --max_iterations 2000 \
+    agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
+    agent.seed=42 \
+    agent.run_name=cse_rma_2000 \
+    agent.actor.cse.enabled=true \
+    agent.actor.rma.enabled=true \
+    agent.actor.rma.teacher_iterations=1500
 ```
 
-## Testing
+## Results
 
-训练完成后，让五组策略在相同地形上执行相同的速度指令，比较平移和转向跟踪误差、回合完成率。
-将 `xxx` 替换为各组训练目录的时间戳，第一项保留 PPO 基线，用于计算相对改善幅度。RMA 和 CTS 均使用 student 策略。
+下表取各组 TensorBoard 最后 50 轮的均值。1500 轮实验取第 1450–1499 轮，2000 轮实验取第 1950–1999 轮。
+RMA 组此时均由 Student 控制。CTS 的训练指标汇总了 75% 的 Teacher 环境和 25% 的 Student 环境。
+
+| 运行名 | 平均地形等级 ↑ | 平面速度误差 ↓ | 转向速度误差 ↓ | 平均回合奖励 ↑ |
+| --- | ---: | ---: | ---: | ---: |
+| `baseline` | 5.88 | 0.274 | 0.249 | 17.45 |
+| `cse` | **6.03** | **0.230** | 0.248 | 19.50 |
+| `rma` | 5.59 | 0.307 | 0.267 | 15.04 |
+| `cts` | 5.95 | 0.250 | **0.187** | **24.15** |
+| `cse_rma` | 5.91 | 0.277 | 0.264 | 16.58 |
+| `rma_2000` | 5.89 | 0.296 | 0.253 | 16.46 |
+| `cse_rma_2000` | 5.92 | 0.234 | 0.244 | 19.34 |
+
+两组 RMA 实验均固定蒸馏 500 轮，对比 Teacher 训练 1000 轮和 1500 轮的结果。
+
+- **纯 RMA** 的平面速度误差从 0.307 降至 0.296，仍高于基线的 0.274。
+- **CSE + RMA** 的平面速度误差从 0.277 降至 0.234，接近单独使用 CSE 的 0.230。
+- **蒸馏损失**衡量 Student 对 Teacher 隐变量的拟合程度。纯 RMA 的 Teacher 训练 1000 轮时，
+  蒸馏结束前的 `Loss/rma` 已接近零，但平面速度误差在 7 组中最大。仅凭这项损失无法判断隐变量是否有助于速度跟踪。
+
+### Logs
+
+在仓库根目录按需拉取 7 组实验日志。每组保留最终模型、TensorBoard 事件、`run.json`、
+算法配置 `params/agent.yaml` 和环境配置 `params/env.yaml`。默认克隆只保留 Git LFS 指针。
 
 ```bash
-runs=(
-    logs/rsl_rl/unitree_go2_rough/xxx_baseline
-    logs/rsl_rl/unitree_go2_rough/xxx_cse
-    logs/rsl_rl/unitree_go2_rough/xxx_rma
-    logs/rsl_rl/unitree_go2_rough/xxx_cts
-    logs/rsl_rl/unitree_go2_rough/xxx_cse_rma
-)
-uv run python scripts/benchmark.py --task RobotSkillLab-Velocity-Rough-UnitreeGo2 --runs "${runs[@]}"
+git lfs pull --include="lab/unitree_go2_rough_cse_rma_cts/**" --exclude=""
+tensorboard --logdir lab/unitree_go2_rough_cse_rma_cts
+```
+
+### Benchmark
+
+拉取日志后，在同一个仿真实例中评测 7 个最终模型。以下命令按时间戳展开目录，第一组为 PPO 基线。
+RMA 和 CTS 均使用 Student 推理。
+
+```bash
+uv run python scripts/benchmark.py \
+    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --runs lab/unitree_go2_rough_cse_rma_cts/2026-12-13_*
 ```
 
 各策略的汇总指标保存在 `logs/benchmark/<时间戳>/data/summary.csv`。完整测试条件见[策略测试说明](benchmark.md)。
 
+每个模型在 10 列地形、5 个难度等级和 10 组固定指令的全部组合上各跑 1 个回合，共 500 个回合。
+每回合最多 10 秒。先对每回合的有效步求平均误差，再对 500 个回合等权平均。完成率表示坚持到时间上限的回合占比。
+
+* 综合排名优先比较平面速度误差，越小越好。若误差相同，完成率较高者优先。若完成率也相同，转向速度误差较小者优先。
+
+| 综合排名 | 运行名 | 平面速度误差 (m/s) ↓ | 转向速度误差 (rad/s) ↓ | 完成率 ↑ |
+| ---: | --- | ---: | ---: | ---: |
+| 5 | `baseline` | 0.1727 | 0.0822 | 99.2% |
+| 1 | `cse` | **0.1381** | 0.0940 | 98.8% |
+| 7 | `rma` | 0.2317 | 0.1024 | **99.8%** |
+| 3 | `cts` | 0.1705 | 0.1100 | 99.4% |
+| 4 | `cse_rma` | 0.1720 | 0.0795 | 99.2% |
+| 6 | `rma_2000` | 0.1823 | **0.0776** | 99.6% |
+| 2 | `cse_rma_2000` | 0.1562 | 0.0855 | 98.8% |
+
+- **CSE 的平面速度跟踪最好**，误差比基线低 20.1%，但转向误差高于基线。
+- **延长 Teacher 训练后，纯 RMA 的两项误差都下降了**。2000 轮模型的转向误差最低，平面速度误差仍高于基线。
+  CSE + RMA 的平面速度误差也有所下降，转向误差则从 0.0795 升至 0.0855 rad/s。
+- **CTS 的训练优势没有延续到 Student 转向跟踪**。训练时 CTS 的平均回合奖励最高、转向误差最低；
+  在固定指令下单独评测 Student 时，转向误差在 7 组中最高。两次测量的环境和指令也有差异，无法单独归因于蒸馏。
+
+以上结果来自随机种子 `42` 的单次训练和评测。各组完成率最多相差 5 个回合，尚未验证跨种子的稳定性。
+
 ## Ablations
 
-### CTS 的 actor 读当前帧还是最近 5 帧？
+### CTS Actor History
 
-CTS 原论文中，共享 actor 的输入是当前一帧本体观测和一个 32 维隐向量。student encoder 读取最近 5 帧本体观测，将运动历史编码成这个隐向量。本实验固定 student encoder 为 5 帧，对比 actor 读当前帧和直接读最近 5 帧的效果。[CTS 论文，表 I、§III-B][cts]
+CTS 原论文中，共享 actor 的输入是当前一帧本体观测和一个 32 维隐向量。student encoder 读取最近 5 帧本体观测，将运动历史编码成这个隐向量。本实验固定 student encoder 为 5 帧，对比 actor 读 1 帧和直接读最近 5 帧的效果。[CTS 论文，表 I、§III-B][cts]
 
 > 本次 Go2 Rough 训练中，采用论文的单帧 actor 后，两项指标均有改善。
 
@@ -142,7 +224,7 @@ isaaclab train \
     agent.actor.cts.history_length=5
 ```
 
-每个归档目录保存最终模型 `model_1499.pt`、TensorBoard 事件和 `params/agent.yaml`。下载后可将三个运行目录传给 `scripts/benchmark.py --runs` 评测。默认克隆只保留归档的 LFS 指针。
+这三组实验沿用主实验的归档格式，最终模型均为 `model_1499.pt`。下载后可将三个运行目录传给 `scripts/benchmark.py --runs` 评测。
 在仓库根目录运行以下命令，按需下载本实验并打开 TensorBoard：
 
 ```bash
