@@ -9,7 +9,7 @@
 
 | 任务 ID | 环境配置 | 日志实验名 |
 | --- | --- | --- |
-| `RobotSkillLab-Jump-UnitreeGo2` | `jump_env_cfg.py` | `unitree_go2_jump` |
+| `RobotSkillLab-Jump-Go2` | `jump_env_cfg.py` | `go2_jump` |
 
 ## command
 
@@ -19,14 +19,14 @@
 # train
 isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Jump-UnitreeGo2 \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2_jump
+    --task RobotSkillLab-Jump-Go2 \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2_jump
 
 # play
 isaaclab play \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Jump-UnitreeGo2 \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2_jump \
+    --task RobotSkillLab-Jump-Go2 \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2_jump \
     --viz newton \
     --num_envs 32
 ```

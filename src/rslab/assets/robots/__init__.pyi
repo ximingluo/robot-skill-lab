@@ -11,11 +11,11 @@
 __all__ = [
     "ANYMAL_C_CFG",
     "ANYDRIVE_3_PACE_ACTUATOR_CFG",
-    "UNITREE_GO2_CFG",
-    "UNITREE_GO2W_CFG",
+    "GO2_CFG",
+    "GO2W_CFG",
     "G1_CFG",
     "G1_MINIMAL_CFG",
 ]
 
 from .anymal import ANYDRIVE_3_PACE_ACTUATOR_CFG, ANYMAL_C_CFG
-from .unitree import G1_CFG, G1_MINIMAL_CFG, UNITREE_GO2_CFG, UNITREE_GO2W_CFG
+from .unitree import G1_CFG, G1_MINIMAL_CFG, GO2_CFG, GO2W_CFG

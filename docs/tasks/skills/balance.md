@@ -9,8 +9,8 @@
 
 | 任务 ID | 环境配置 | 日志实验名 |
 | --- | --- | --- |
-| `RobotSkillLab-FrontBalance-UnitreeGo2` | `front_balance_env_cfg.py` | `unitree_go2_front_balance` |
-| `RobotSkillLab-RearBalance-UnitreeGo2` | `rear_balance_env_cfg.py` | `unitree_go2_rear_balance` |
+| `RobotSkillLab-FrontBalance-Go2` | `front_balance_env_cfg.py` | `go2_front_balance` |
+| `RobotSkillLab-RearBalance-Go2` | `rear_balance_env_cfg.py` | `go2_rear_balance` |
 
 ## command
 
@@ -20,14 +20,14 @@
 # train
 isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-FrontBalance-UnitreeGo2 \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2_front_balance
+    --task RobotSkillLab-FrontBalance-Go2 \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2_front_balance
 
 # play
 isaaclab play \
     --rl_library rsl_rl \
-    --task RobotSkillLab-FrontBalance-UnitreeGo2 \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2_front_balance \
+    --task RobotSkillLab-FrontBalance-Go2 \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2_front_balance \
     --viz newton \
     --num_envs 32
 ```

@@ -31,14 +31,14 @@ Actor 使用本体观测历史，critic 使用特权观测；两者均采用默�
 各组保持相同的观测、网络、奖励、地形和 PPO 参数，仅调整环境数量，使用 `run_name` 区分运行。
 按顺序单独运行各组，避免同时训练争用 GPU 资源。
 
-日志统一保存在 `logs/rsl_rl/unitree_go2_rough/<时间戳>_<run_name>/`，
+日志统一保存在 `logs/rsl_rl/go2_rough/<时间戳>_<run_name>/`，
 每次运行的实际配置记录在 `params/agent.yaml` 和 `params/env.yaml` 中。
 
 ```bash
 # 64 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 64 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -47,7 +47,7 @@ uv run isaaclab train \
 # 128 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 128 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -56,7 +56,7 @@ uv run isaaclab train \
 # 256 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 256 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -65,7 +65,7 @@ uv run isaaclab train \
 # 512 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 512 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -74,7 +74,7 @@ uv run isaaclab train \
 # 1024 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 1024 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -83,7 +83,7 @@ uv run isaaclab train \
 # 2048 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 2048 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -92,7 +92,7 @@ uv run isaaclab train \
 # 4096 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -101,7 +101,7 @@ uv run isaaclab train \
 # 6144 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 6144 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -110,7 +110,7 @@ uv run isaaclab train \
 # 8192 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 8192 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -119,7 +119,7 @@ uv run isaaclab train \
 # 10240 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 10240 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -128,7 +128,7 @@ uv run isaaclab train \
 # 12288 envs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 12288 \
     --max_iterations 1500 \
     agent.seed=42 \

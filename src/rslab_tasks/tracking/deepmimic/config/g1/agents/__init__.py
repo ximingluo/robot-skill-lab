@@ -3,4 +3,4 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Reinforcement learning agent configurations for Unitree G1 motion tracking."""
+"""Reinforcement learning agent configurations for G1 motion tracking."""

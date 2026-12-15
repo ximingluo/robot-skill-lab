@@ -8,23 +8,23 @@
 import gymnasium as gym
 
 gym.register(
-    id="RobotSkillLab-FrontBalance-UnitreeGo2",
+    id="RobotSkillLab-FrontBalance-Go2",
     entry_point="rslab_tasks.skills.balance.balance_env:BalanceEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.front_balance_env_cfg:UnitreeGo2FrontBalanceEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{__name__}.agents.rsl_rl_ppo_cfg:UnitreeGo2FrontBalancePPORunnerCfg",
+        "env_cfg_entry_point": f"{__name__}.front_balance_env_cfg:Go2FrontBalanceEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{__name__}.agents.rsl_rl_ppo_cfg:Go2FrontBalancePPORunnerCfg",
         "default_agent": "rsl_rl",
     },
 )
 
 gym.register(
-    id="RobotSkillLab-RearBalance-UnitreeGo2",
+    id="RobotSkillLab-RearBalance-Go2",
     entry_point="rslab_tasks.skills.balance.balance_env:BalanceEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.rear_balance_env_cfg:UnitreeGo2RearBalanceEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{__name__}.agents.rsl_rl_ppo_cfg:UnitreeGo2RearBalancePPORunnerCfg",
+        "env_cfg_entry_point": f"{__name__}.rear_balance_env_cfg:Go2RearBalanceEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{__name__}.agents.rsl_rl_ppo_cfg:Go2RearBalancePPORunnerCfg",
         "default_agent": "rsl_rl",
     },
 )

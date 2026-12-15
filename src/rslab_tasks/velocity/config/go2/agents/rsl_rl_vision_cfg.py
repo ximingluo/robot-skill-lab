@@ -9,7 +9,7 @@ from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg
 
-from .rsl_rl_ppo_cfg import UnitreeGo2RoughPPORunnerCfg
+from .rsl_rl_ppo_cfg import Go2RoughPPORunnerCfg
 
 
 @configclass
@@ -19,7 +19,7 @@ class CriticCfg(RslRlMLPModelCfg):
 
 
 @configclass
-class UnitreeGo2VisionPPORunnerCfg(UnitreeGo2RoughPPORunnerCfg):
+class Go2VisionPPORunnerCfg(Go2RoughPPORunnerCfg):
     critic = CriticCfg(
         hidden_dims=[512, 256, 128],
         activation="elu",

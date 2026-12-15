@@ -23,7 +23,7 @@
 RMA 和 CSE + RMA 各比较两种训练预算，前 1000 或 1500 轮用 PPO 训练 Teacher，
 随后冻结策略，用 500 轮训练 Student。运行名中的 `_2000` 表示总轮次。
 
-日志统一保存在 `logs/rsl_rl/unitree_go2_rough/<时间戳>_<run_name>/`，
+日志统一保存在 `logs/rsl_rl/go2_rough/<时间戳>_<run_name>/`，
 每次运行的实际配置记录在 `params/agent.yaml` 和 `params/env.yaml` 中。
 复测时同时记录项目与 Isaac Lab 的 commit、依赖版本及硬件环境。
 
@@ -31,14 +31,14 @@ RMA 和 CSE + RMA 各比较两种训练预算，前 1000 或 1500 轮用 PPO 训
 # baseline
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     agent.seed=42 \
     agent.run_name=baseline
 
 # cse
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     agent.seed=42 \
     agent.run_name=cse \
     agent.actor.cse.enabled=true
@@ -46,7 +46,7 @@ uv run isaaclab train \
 # rma
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --max_iterations 1500 \
     agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
@@ -57,7 +57,7 @@ uv run isaaclab train \
 # rma_2000
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --max_iterations 2000 \
     agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
@@ -68,7 +68,7 @@ uv run isaaclab train \
 # cts
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     agent.seed=42 \
     agent.run_name=cts \
     agent.actor.history_length=1 \
@@ -77,7 +77,7 @@ uv run isaaclab train \
 # cse_rma
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --max_iterations 1500 \
     agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
@@ -89,7 +89,7 @@ uv run isaaclab train \
 # cse_rma_2000
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --max_iterations 2000 \
     agent.algorithm.class_name=rslab_rl.rsl_rl.algorithms.ppo_rma:RMAPPO \
     agent.seed=42 \
@@ -127,8 +127,8 @@ RMA 组此时均由 Student 控制。CTS 的训练指标汇总了 75% 的 Teache
 算法配置 `params/agent.yaml` 和环境配置 `params/env.yaml`。默认克隆只保留 Git LFS 指针。
 
 ```bash
-git lfs pull --include="lab/unitree_go2_rough_cse_rma_cts/**" --exclude=""
-tensorboard --logdir lab/unitree_go2_rough_cse_rma_cts
+git lfs pull --include="lab/go2_rough_cse_rma_cts/**" --exclude=""
+tensorboard --logdir lab/go2_rough_cse_rma_cts
 ```
 
 ### Benchmark
@@ -138,10 +138,10 @@ RMA 和 CTS 均使用 Student 推理。
 
 ```bash
 uv run python scripts/benchmark.py \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --runs \
-        logs/rsl_rl/unitree_go2_rough/xxx_baseline \
-        logs/rsl_rl/unitree_go2_rough/xxx_cse
+        logs/rsl_rl/go2_rough/xxx_baseline \
+        logs/rsl_rl/go2_rough/xxx_cse
 ```
 
 各策略的汇总指标保存在 `logs/benchmark/<时间戳>/data/summary.csv`。完整测试条件见[策略测试说明](benchmark.md)。
@@ -172,14 +172,14 @@ uv run python scripts/benchmark.py \
 
 下图比较全部 500 个回合的平均跟踪误差。百分比表示相对 PPO 基线的改善幅度，正值表示误差降低。
 
-![七组策略的平面速度和转向速度误差对比](../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/plots/comparison.png)
+![七组策略的平面速度和转向速度误差对比](../../lab/go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/plots/comparison.png)
 
 下图选取难度 5、第 0 列地形上的一个回合，比较各策略对 `vx = 0.5 m/s` 前进指令的响应。黑色虚线表示目标速度。
 
-![七组策略在固定前进指令下的纵向、侧向和转向速度响应](../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/plots/response.png)
+![七组策略在固定前进指令下的纵向、侧向和转向速度响应](../../lab/go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/plots/response.png)
 
-[eval-summary]: ../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/data/summary.csv
-[eval-episodes]: ../../lab/unitree_go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/data/episodes.csv
+[eval-summary]: ../../lab/go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/data/summary.csv
+[eval-episodes]: ../../lab/go2_rough_cse_rma_cts/2026-12-13_17-47-44_benchmark/data/episodes.csv
 
 ## Ablations
 
@@ -207,9 +207,9 @@ CTS 原论文中，共享 actor 的输入是当前一帧本体观测和一个 32
 ```bash
 isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --max_iterations 1500 \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2_rough_cts_history \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2_rough_cts_history \
     agent.run_name=baseline_actor5 \
     agent.seed=42 \
     agent.actor.history_length=5 \
@@ -217,9 +217,9 @@ isaaclab train \
 
 isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --max_iterations 1500 \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2_rough_cts_history \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2_rough_cts_history \
     agent.run_name=cts_actor5_student5 \
     agent.seed=42 \
     agent.actor.history_length=5 \
@@ -228,9 +228,9 @@ isaaclab train \
 
 isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --max_iterations 1500 \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2_rough_cts_history \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2_rough_cts_history \
     agent.run_name=cts_actor1_student5 \
     agent.seed=42 \
     agent.actor.history_length=1 \
@@ -244,8 +244,8 @@ isaaclab train \
 在仓库根目录运行以下命令，按需下载本实验并打开 TensorBoard：
 
 ```bash
-git lfs pull --include="lab/unitree_go2_rough_cts_history/**" --exclude=""
-tensorboard --logdir lab/unitree_go2_rough_cts_history
+git lfs pull --include="lab/go2_rough_cts_history/**" --exclude=""
+tensorboard --logdir lab/go2_rough_cts_history
 ```
 
 #### Benchmark
@@ -266,14 +266,14 @@ Student 编码器读取最近 5 帧，只有 actor 主干的输入帧数不同�
 
 本次评测归档包含[汇总指标][cts-summary]和[逐回合数据][cts-episodes]。
 
-![三组策略相对 5 帧 PPO 基线的速度跟踪误差](../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/plots/comparison.png)
+![三组策略相对 5 帧 PPO 基线的速度跟踪误差](../../lab/go2_rough_cts_history/2026-12-13_18-47-15_benchmark/plots/comparison.png)
 
 下图对比三组策略在难度 5、第 0 列地形上执行 `vx = 0.5 m/s` 前进指令时的速度响应。
 
-![不同 Actor 历史帧数下的纵向、侧向和转向速度响应](../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/plots/response.png)
+![不同 Actor 历史帧数下的纵向、侧向和转向速度响应](../../lab/go2_rough_cts_history/2026-12-13_18-47-15_benchmark/plots/response.png)
 
-[cts-summary]: ../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/data/summary.csv
-[cts-episodes]: ../../lab/unitree_go2_rough_cts_history/2026-12-13_18-47-15_benchmark/data/episodes.csv
+[cts-summary]: ../../lab/go2_rough_cts_history/2026-12-13_18-47-15_benchmark/data/summary.csv
+[cts-episodes]: ../../lab/go2_rough_cts_history/2026-12-13_18-47-15_benchmark/data/episodes.csv
 
 [cse]: https://arxiv.org/abs/2202.05481 "Concurrent Training of a Control Policy and a State Estimator for Dynamic and Robust Legged Locomotion"
 [rma]: https://arxiv.org/abs/2107.04034 "RMA: Rapid Motor Adaptation for Legged Robots"

@@ -11,13 +11,13 @@ from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPp
 
 
 @configclass
-class UnitreeGo2FrontBalancePPORunnerCfg(RslRlOnPolicyRunnerCfg):
-    """PPO configuration for the Unitree Go2 balance task."""
+class Go2FrontBalancePPORunnerCfg(RslRlOnPolicyRunnerCfg):
+    """PPO configuration for the Go2 balance task."""
 
     num_steps_per_env = 24
     max_iterations = 1500
     save_interval = 50
-    experiment_name = "unitree_go2_front_balance"
+    experiment_name = "go2_front_balance"
     obs_groups = {"actor": ["policy"], "critic": ["critic"]}
     actor = RslRlMLPModelCfg(
         hidden_dims=[512, 256, 128],
@@ -47,5 +47,5 @@ class UnitreeGo2FrontBalancePPORunnerCfg(RslRlOnPolicyRunnerCfg):
 
 
 @configclass
-class UnitreeGo2RearBalancePPORunnerCfg(UnitreeGo2FrontBalancePPORunnerCfg):
-    experiment_name = "unitree_go2_rear_balance"
+class Go2RearBalancePPORunnerCfg(Go2FrontBalancePPORunnerCfg):
+    experiment_name = "go2_rear_balance"

@@ -8,7 +8,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Configuration for the Unitree G1 velocity-tracking environment on rough terrain."""
+"""Configuration for the G1 velocity-tracking environment on rough terrain."""
 
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.managers import RewardTermCfg as RewTerm
@@ -111,7 +111,7 @@ class G1Rewards(RewardsCfg):
 
 @configclass
 class G1RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
-    """Configuration for the Unitree G1 velocity-tracking environment on rough terrain."""
+    """Configuration for the G1 velocity-tracking environment on rough terrain."""
 
     observations: AsymmetricObservationsCfg = AsymmetricObservationsCfg()
     rewards: G1Rewards = G1Rewards()

@@ -3,4 +3,4 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Training configurations for Unitree Go2 flip tasks."""
+"""Training configurations for Go2 flip tasks."""

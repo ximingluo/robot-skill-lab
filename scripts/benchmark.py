@@ -175,7 +175,7 @@ def main():
     """Evaluate policies on matched terrain-command pairs."""
     # Arguments
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", default="RobotSkillLab-Velocity-Rough-UnitreeGo2")
+    parser.add_argument("--task", default="RobotSkillLab-Velocity-Rough-Go2")
     parser.add_argument(
         "--runs", nargs="+", required=True, type=Path, help="Relative or absolute paths to training run directories."
     )

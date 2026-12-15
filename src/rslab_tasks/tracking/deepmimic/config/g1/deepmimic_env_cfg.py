@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""DeepMimic configuration for the Unitree G1 asset."""
+"""DeepMimic configuration for the G1 asset."""
 
 from isaaclab.utils import configclass, replace
 from isaaclab.utils.assets import retrieve_file_path

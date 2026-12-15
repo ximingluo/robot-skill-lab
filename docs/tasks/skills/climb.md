@@ -10,7 +10,7 @@
 
 | 任务 ID | 环境配置 | 日志实验名 |
 | --- | --- | --- |
-| `RobotSkillLab-Climb-UnitreeGo2W` | `climb_env_cfg.py` | `unitree_go2w_climb` |
+| `RobotSkillLab-Climb-Go2W` | `climb_env_cfg.py` | `go2w_climb` |
 
 ## command
 
@@ -20,14 +20,14 @@
 # train
 isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Climb-UnitreeGo2W \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2w_climb
+    --task RobotSkillLab-Climb-Go2W \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2w_climb
 
 # play
 isaaclab play \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Climb-UnitreeGo2W \
-    --experiment_name /root/gpufree-data/logs/rsl_rl/unitree_go2w_climb \
+    --task RobotSkillLab-Climb-Go2W \
+    --experiment_name /root/gpufree-data/logs/rsl_rl/go2w_climb \
     --viz newton \
     --num_envs 32
 ```

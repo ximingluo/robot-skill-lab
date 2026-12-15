@@ -23,7 +23,7 @@ Run from the repository root. Training generally needs only the RL library and t
 ```bash
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2W
+    --task RobotSkillLab-Velocity-Rough-Go2W
 ```
 
 For play, add the Newton visualizer and use 32 environments:
@@ -31,7 +31,7 @@ For play, add the Newton visualizer and use 32 environments:
 ```bash
 uv run isaaclab play \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2W \
+    --task RobotSkillLab-Velocity-Rough-Go2W \
     --viz newton \
     --num_envs 32
 ```

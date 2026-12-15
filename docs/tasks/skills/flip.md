@@ -11,9 +11,9 @@
 
 | 任务 ID | 环境配置 | 机身系旋转轴 XY | 日志实验名 |
 | --- | --- | --- | --- |
-| `RobotSkillLab-SideFlip-UnitreeGo2` | `sideflip_env_cfg.py` | `(±1, 0)` | `unitree_go2_sideflip` |
-| `RobotSkillLab-FrontFlip-UnitreeGo2` | `frontflip_env_cfg.py` | `(0, 1)` | `unitree_go2_frontflip` |
-| `RobotSkillLab-BackFlip-UnitreeGo2` | `backflip_env_cfg.py` | `(0, -1)` | `unitree_go2_backflip` |
+| `RobotSkillLab-SideFlip-Go2` | `sideflip_env_cfg.py` | `(±1, 0)` | `go2_sideflip` |
+| `RobotSkillLab-FrontFlip-Go2` | `frontflip_env_cfg.py` | `(0, 1)` | `go2_frontflip` |
+| `RobotSkillLab-BackFlip-Go2` | `backflip_env_cfg.py` | `(0, -1)` | `go2_backflip` |
 
 ## command
 
@@ -23,13 +23,13 @@
 # train
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-SideFlip-UnitreeGo2 \
+    --task RobotSkillLab-SideFlip-Go2 \
     agent.seed=42
 
 # play
 uv run isaaclab play \
     --rl_library rsl_rl \
-    --task RobotSkillLab-SideFlip-UnitreeGo2 \
+    --task RobotSkillLab-SideFlip-Go2 \
     --viz newton \
     --num_envs 32
 ```

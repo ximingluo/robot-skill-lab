@@ -8,7 +8,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Configuration for the Unitree Go2W velocity-tracking environment on rough terrain."""
+"""Configuration for the Go2W velocity-tracking environment on rough terrain."""
 
 from isaaclab.managers import CurriculumTermCfg as CurrTerm
 from isaaclab.managers import ObservationTermCfg as ObsTerm
@@ -17,7 +17,7 @@ from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
 from isaaclab.utils.noise import UniformNoiseCfg as Unoise
 
-from rslab.assets.robots.unitree import UNITREE_GO2W_CFG
+from rslab.assets.robots.unitree import GO2W_CFG
 
 from ... import mdp
 from ...velocity_env_cfg import (
@@ -39,13 +39,13 @@ def leg_joint_pos() -> ObsTerm:
 
 
 @configclass
-class UnitreeGo2WObservationsCfg(EstimationObservationsCfg):
+class Go2WObservationsCfg(EstimationObservationsCfg):
     policy: EstimationObservationsCfg.PolicyCfg = EstimationObservationsCfg.PolicyCfg(joint_pos=leg_joint_pos())
     critic: EstimationObservationsCfg.CriticCfg = EstimationObservationsCfg.CriticCfg(joint_pos=leg_joint_pos())
 
 
 @configclass
-class UnitreeGo2WActionsCfg(ActionsCfg):
+class Go2WActionsCfg(ActionsCfg):
     """Position targets for the legs and angular velocity targets for the wheels."""
 
     joint_vel = mdp.JointVelocityActionCfg(
@@ -54,8 +54,8 @@ class UnitreeGo2WActionsCfg(ActionsCfg):
 
 
 @configclass
-class UnitreeGo2WRewards(RewardsCfg):
-    """Reward terms for the Unitree Go2W velocity-tracking environment."""
+class Go2WRewards(RewardsCfg):
+    """Reward terms for the Go2W velocity-tracking environment."""
 
     alive = RewTerm(func=mdp.is_alive, weight=0.5)
 
@@ -79,8 +79,8 @@ class UnitreeGo2WRewards(RewardsCfg):
 
 
 @configclass
-class UnitreeGo2WCurriculumCfg(CurriculumCfg):
-    """Curriculum terms for the Unitree Go2W velocity-tracking environment."""
+class Go2WCurriculumCfg(CurriculumCfg):
+    """Curriculum terms for the Go2W velocity-tracking environment."""
 
     ang_vel_xy_l2_weight = CurrTerm(
         func=mdp.modify_reward_weight_half_life,
@@ -100,19 +100,19 @@ class UnitreeGo2WCurriculumCfg(CurriculumCfg):
 
 
 @configclass
-class UnitreeGo2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
-    """Configuration for the Unitree Go2W velocity-tracking environment on rough terrain."""
+class Go2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
+    """Configuration for the Go2W velocity-tracking environment on rough terrain."""
 
-    observations: UnitreeGo2WObservationsCfg = UnitreeGo2WObservationsCfg()
-    actions: UnitreeGo2WActionsCfg = UnitreeGo2WActionsCfg()
-    rewards: UnitreeGo2WRewards = UnitreeGo2WRewards()
-    curriculum: UnitreeGo2WCurriculumCfg = UnitreeGo2WCurriculumCfg()
+    observations: Go2WObservationsCfg = Go2WObservationsCfg()
+    actions: Go2WActionsCfg = Go2WActionsCfg()
+    rewards: Go2WRewards = Go2WRewards()
+    curriculum: Go2WCurriculumCfg = Go2WCurriculumCfg()
 
     def __post_init__(self):
         super().__post_init__()
 
         # scene
-        self.scene.robot = replace(UNITREE_GO2W_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = replace(GO2W_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/Geometry/base"
         self.scene.contact_forces.prim_path = "{ENV_REGEX_NS}/Robot/Geometry/.*"
         # scale down the terrains because the robot is small

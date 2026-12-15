@@ -8,7 +8,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Unitree Go2 velocity-tracking locomotion environments."""
+"""Go2 velocity-tracking locomotion environments."""
 
 import gymnasium as gym
 
@@ -19,35 +19,35 @@ from . import agents
 ##
 
 gym.register(
-    id="RobotSkillLab-Velocity-Flat-UnitreeGo2",
+    id="RobotSkillLab-Velocity-Flat-Go2",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:UnitreeGo2FlatEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatPPORunnerCfg",
+        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:Go2FlatEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatPPORunnerCfg",
         "default_agent": "rsl_rl",
     },
 )
 
 gym.register(
-    id="RobotSkillLab-Velocity-Rough-UnitreeGo2",
+    id="RobotSkillLab-Velocity-Rough-Go2",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:UnitreeGo2RoughEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2RoughPPORunnerCfg",
+        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:Go2RoughEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2RoughPPORunnerCfg",
         "default_agent": "rsl_rl",
     },
 )
 
 
 gym.register(
-    id="RobotSkillLab-Velocity-Vision-UnitreeGo2",
+    id="RobotSkillLab-Velocity-Vision-Go2",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.vision_env_cfg:UnitreeGo2VisionEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_vision_cfg:UnitreeGo2VisionPPORunnerCfg",
+        "env_cfg_entry_point": f"{__name__}.vision_env_cfg:Go2VisionEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_vision_cfg:Go2VisionPPORunnerCfg",
         "default_agent": "rsl_rl",
     },
 )

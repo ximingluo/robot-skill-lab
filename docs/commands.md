@@ -55,11 +55,11 @@ uv run isaaclab list_envs --show_presets
 
 ```bash
 uv run isaaclab zero_agent \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 16 \
     --viz newton
 uv run isaaclab random_agent \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 16 \
     --viz newton
 ```
@@ -71,7 +71,7 @@ uv run isaaclab random_agent \
 ```bash
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2
+    --task RobotSkillLab-Velocity-Rough-Go2
 ```
 
 通过 `--num_envs` 和 `--max_iterations` 设置并行环境数量和训练迭代次数：
@@ -79,7 +79,7 @@ uv run isaaclab train \
 ```bash
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 5000
 ```
@@ -101,7 +101,7 @@ uv run isaaclab train \
 ```bash
 uv run isaaclab play \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --checkpoint latest \
     --num_envs 32 \
     --viz newton
@@ -112,8 +112,8 @@ uv run isaaclab play \
 ```bash
 uv run isaaclab play \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
-    --checkpoint logs/rsl_rl/unitree_go2_rough/xxx_baseline \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
+    --checkpoint logs/rsl_rl/go2_rough/xxx_baseline \
     --num_envs 32 \
     --viz newton
 ```
@@ -122,7 +122,7 @@ uv run isaaclab play \
 
 ```bash
 uv run python scripts/play_gamepad.py \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --checkpoint latest
 ```
 
@@ -142,11 +142,11 @@ Bash：
 
 ```bash
 runs=(
-    logs/rsl_rl/unitree_go2_rough/xxx_baseline
-    logs/rsl_rl/unitree_go2_rough/xxx_model_a
+    logs/rsl_rl/go2_rough/xxx_baseline
+    logs/rsl_rl/go2_rough/xxx_model_a
 )
 uv run python scripts/benchmark.py \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --runs "${runs[@]}"
 ```
 
@@ -154,12 +154,12 @@ Fish：
 
 ```fish
 set runs (string split --no-empty \n '
-logs/rsl_rl/unitree_go2_rough/xxx_baseline
-logs/rsl_rl/unitree_go2_rough/xxx_model_a
+logs/rsl_rl/go2_rough/xxx_baseline
+logs/rsl_rl/go2_rough/xxx_model_a
 ')
 
 uv run python scripts/benchmark.py \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --runs $runs
 ```
 

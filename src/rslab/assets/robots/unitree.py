@@ -12,8 +12,8 @@
 
 The following configurations are available:
 
-* :obj:`UNITREE_GO2_CFG`: Unitree Go2 robot with DC motor model for the legs
-* :obj:`UNITREE_GO2W_CFG`: Unitree Go2W robot with position-controlled legs and velocity-controlled wheels
+* :obj:`GO2_CFG`: Unitree Go2 robot with DC motor model for the legs
+* :obj:`GO2W_CFG`: Unitree Go2W robot with position-controlled legs and velocity-controlled wheels
 * :obj:`G1_CFG`: G1 humanoid robot
 * :obj:`G1_MINIMAL_CFG`: G1 humanoid robot with minimal collision bodies
 
@@ -34,7 +34,7 @@ from rslab.assets import RSLAB_ASSETS_DIR
 # Configuration
 ##
 
-UNITREE_GO2_CFG = ArticulationCfg(
+GO2_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
         usd_path=f"{ISAACLAB_NUCLEUS_DIR}/Robots/Unitree/Go2/go2.usd",
         activate_contact_sensors=True,
@@ -83,7 +83,7 @@ UNITREE_GO2_CFG = ArticulationCfg(
 """Configuration of Unitree Go2 using DC-Motor actuator model."""
 
 
-UNITREE_GO2W_CFG = ArticulationCfg(
+GO2W_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
         usd_path=str(RSLAB_ASSETS_DIR / "robots/go2w/usd/go2w.usda"),
         activate_contact_sensors=True,

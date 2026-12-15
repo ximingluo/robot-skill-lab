@@ -3,17 +3,17 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Configuration for a single Unitree Go2 backflip on flat ground."""
+"""Configuration for a single Go2 backflip on flat ground."""
 
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.utils import configclass
 
 from ... import mdp
-from .sideflip_env_cfg import UnitreeGo2SideFlipEnvCfg
+from .sideflip_env_cfg import Go2SideFlipEnvCfg
 
 
 @configclass
-class UnitreeGo2BackFlipEnvCfg(UnitreeGo2SideFlipEnvCfg):
+class Go2BackFlipEnvCfg(Go2SideFlipEnvCfg):
     """One backflip followed by an upright landing."""
 
     def __post_init__(self):

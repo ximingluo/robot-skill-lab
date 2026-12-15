@@ -9,11 +9,11 @@ import math
 
 from isaaclab.utils import configclass
 
-from .front_balance_env_cfg import UnitreeGo2FrontBalanceEnvCfg
+from .front_balance_env_cfg import Go2FrontBalanceEnvCfg
 
 
 @configclass
-class UnitreeGo2RearBalanceEnvCfg(UnitreeGo2FrontBalanceEnvCfg):
+class Go2RearBalanceEnvCfg(Go2FrontBalanceEnvCfg):
     """Go2 balance environment configuration."""
 
     def __post_init__(self):

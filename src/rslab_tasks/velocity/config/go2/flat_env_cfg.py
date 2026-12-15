@@ -8,16 +8,16 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Configuration for the Unitree Go2 velocity-tracking environment on flat terrain."""
+"""Configuration for the Go2 velocity-tracking environment on flat terrain."""
 
 from isaaclab.utils import configclass
 
-from .rough_env_cfg import UnitreeGo2RoughEnvCfg
+from .rough_env_cfg import Go2RoughEnvCfg
 
 
 @configclass
-class UnitreeGo2FlatEnvCfg(UnitreeGo2RoughEnvCfg):
-    """Configuration for the Unitree Go2 velocity-tracking environment on flat terrain."""
+class Go2FlatEnvCfg(Go2RoughEnvCfg):
+    """Configuration for the Go2 velocity-tracking environment on flat terrain."""
 
     def __post_init__(self):
         super().__post_init__()

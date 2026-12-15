@@ -1,3 +1,8 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """G1 tracking task with the upstream SuperMimic actuator tuning."""
 
 import math
@@ -11,7 +16,7 @@ from rslab.assets import RSLAB_ASSETS_DIR
 
 from ...supermimic_env_cfg import SuperMimicEnvCfg
 
-# Reflected rotor inertia, torque and velocity limits from mjlab's Unitree G1 constants.
+# Reflected rotor inertia, torque and velocity limits from mjlab's G1 constants.
 # The two-stage gearbox reflects each rotor by its remaining transmission ratio.
 ARMATURE_5020 = 0.139e-4 * ((1 + 46 / 18) * (1 + 56 / 16)) ** 2 + 0.017e-4 * (1 + 56 / 16) ** 2 + 0.169e-4
 ARMATURE_7520_14 = 0.489e-4 * (4.5 * (1 + 48 / 22)) ** 2 + 0.098e-4 * (1 + 48 / 22) ** 2 + 0.533e-4

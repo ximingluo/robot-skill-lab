@@ -26,11 +26,11 @@ class ActorCfg(RslRlMLPModelCfg):
 
 
 @configclass
-class UnitreeGo2WPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+class Go2WPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 24
     max_iterations = 3000
     save_interval = 50
-    experiment_name = "unitree_go2w_rough"
+    experiment_name = "go2w_rough"
     obs_groups = {"actor": ["policy"], "critic": ["critic"]}
     actor = RslRlMLPModelCfg(
         hidden_dims=[512, 256, 128],
@@ -60,7 +60,7 @@ class UnitreeGo2WPPORunnerCfg(RslRlOnPolicyRunnerCfg):
 
 
 @configclass
-class UnitreeGo2WRoughPPORunnerCfg(UnitreeGo2WPPORunnerCfg):
+class Go2WRoughPPORunnerCfg(Go2WPPORunnerCfg):
     # All modules off: blind history PPO baseline with a privileged critic.
     obs_groups = {"actor": ["policy"], "critic": ["critic"]}
     actor = ActorCfg(
@@ -78,11 +78,11 @@ class UnitreeGo2WRoughPPORunnerCfg(UnitreeGo2WPPORunnerCfg):
 
 
 @configclass
-class UnitreeGo2WFlatPPORunnerCfg(UnitreeGo2WPPORunnerCfg):
+class Go2WFlatPPORunnerCfg(Go2WPPORunnerCfg):
     def __post_init__(self):
         super().__post_init__()
 
         self.max_iterations = 300
-        self.experiment_name = "unitree_go2w_flat"
+        self.experiment_name = "go2w_flat"
         self.actor.hidden_dims = [128, 128, 128]
         self.critic.hidden_dims = [128, 128, 128]

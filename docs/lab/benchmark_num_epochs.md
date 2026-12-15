@@ -29,14 +29,14 @@ PPO 固定使用 4 个 mini-batch，每个 mini-batch 包含 24576 个样本。
 各组保持相同的观测、网络、奖励、地形和其他 PPO 参数，仅调整 `num_learning_epochs`，使用 `run_name` 区分运行。
 按顺序单独运行各组，避免同时训练争用 GPU 资源。
 
-日志统一保存在 `logs/rsl_rl/unitree_go2_rough/<时间戳>_<run_name>/`，
+日志统一保存在 `logs/rsl_rl/go2_rough/<时间戳>_<run_name>/`，
 每次运行的实际配置记录在 `params/agent.yaml` 和 `params/env.yaml` 中。
 
 ```bash
 # 1 learning epoch
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -46,7 +46,7 @@ uv run isaaclab train \
 # 2 learning epochs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -56,7 +56,7 @@ uv run isaaclab train \
 # 3 learning epochs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -66,7 +66,7 @@ uv run isaaclab train \
 # 4 learning epochs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -76,7 +76,7 @@ uv run isaaclab train \
 # 5 learning epochs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 1500 \
     agent.seed=42 \
@@ -86,7 +86,7 @@ uv run isaaclab train \
 # 10 learning epochs
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     --num_envs 4096 \
     --max_iterations 1500 \
     agent.seed=42 \

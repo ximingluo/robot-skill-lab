@@ -13,7 +13,7 @@ from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
 
-from rslab.assets.robots.unitree import UNITREE_GO2_CFG
+from rslab.assets.robots.unitree import GO2_CFG
 from rslab.envs.skills_env_cfg import CommandsCfg, EventsCfg, ObservationsCfg, RewardsCfg
 
 from ... import mdp
@@ -100,7 +100,7 @@ class BalanceRewardsCfg(RewardsCfg):
 
 
 @configclass
-class UnitreeGo2FrontBalanceEnvCfg(BalanceEnvCfg):
+class Go2FrontBalanceEnvCfg(BalanceEnvCfg):
     """Go2 balance environment configuration."""
 
     feet_body_names: list[str] = ["FL_foot", "FR_foot", "RL_foot", "RR_foot"]
@@ -113,7 +113,7 @@ class UnitreeGo2FrontBalanceEnvCfg(BalanceEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         # scene
-        self.scene.robot = replace(UNITREE_GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = replace(GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.episode_length_s = 10.0
         # observations
         self.observations.policy.base_lin_vel = None

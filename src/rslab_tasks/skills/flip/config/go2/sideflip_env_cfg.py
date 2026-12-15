@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Configuration for a single Unitree Go2 sideflip on flat ground."""
+"""Configuration for a single Go2 sideflip on flat ground."""
 
 from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
@@ -13,7 +13,7 @@ from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
 from isaaclab.utils.noise import UniformNoiseCfg as Unoise
 
-from rslab.assets.robots.unitree import UNITREE_GO2_CFG
+from rslab.assets.robots.unitree import GO2_CFG
 from rslab.envs.skills_env_cfg import (
     CommandsCfg,
     EventsCfg,
@@ -109,7 +109,7 @@ class SideFlipRewardsCfg(RewardsCfg):
 
 
 @configclass
-class UnitreeGo2SideFlipEnvCfg(FlipEnvCfg):
+class Go2SideFlipEnvCfg(FlipEnvCfg):
     """One body-X revolution in a randomly commanded direction followed by an upright landing."""
 
     feet_body_names: list[str] = ["FL_foot", "FR_foot", "RL_foot", "RR_foot"]
@@ -123,7 +123,7 @@ class UnitreeGo2SideFlipEnvCfg(FlipEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         # scene
-        self.scene.robot = replace(UNITREE_GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = replace(GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.episode_length_s = 5.0
         self.actions.joint_pos.scale = 0.5
         # observations

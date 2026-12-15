@@ -23,7 +23,7 @@ AME 的网络结构与参数配置参考 [原论文][ame]，并适配本项目�
 随机种子统一为 `42`。各组保持相同的奖励、地形和 PPO 参数，使用 `run_name` 区分运行。
 如需调整环境数或训练预算，应对所有对比组使用相同设置。
 
-日志统一保存在 `logs/rsl_rl/unitree_go2_rough/<时间戳>_<run_name>/`，
+日志统一保存在 `logs/rsl_rl/go2_rough/<时间戳>_<run_name>/`，
 每次运行的实际配置记录在 `params/agent.yaml` 和 `params/env.yaml` 中。
 复测时同时记录项目与 Isaac Lab 的 commit、依赖版本及硬件环境。
 
@@ -36,14 +36,14 @@ Vision 默认选择 AME，通过 `agent.actor.input_branches.terrain.type` 切�
 # blind
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Rough-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Rough-Go2 \
     agent.seed=42 \
     agent.run_name=vision_blind
 
 # mlp
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Vision-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Vision-Go2 \
     agent.seed=42 \
     agent.run_name=vision_mlp \
     agent.actor.input_branches.terrain.type=mlp
@@ -51,7 +51,7 @@ uv run isaaclab train \
 # cnn
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Vision-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Vision-Go2 \
     agent.seed=42 \
     agent.run_name=vision_cnn \
     agent.actor.input_branches.terrain.type=cnn
@@ -59,7 +59,7 @@ uv run isaaclab train \
 # ame
 uv run isaaclab train \
     --rl_library rsl_rl \
-    --task RobotSkillLab-Velocity-Vision-UnitreeGo2 \
+    --task RobotSkillLab-Velocity-Vision-Go2 \
     agent.seed=42 \
     agent.run_name=vision_ame \
     agent.actor.input_branches.terrain.type=ame

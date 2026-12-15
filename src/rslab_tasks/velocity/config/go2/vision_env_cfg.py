@@ -12,7 +12,7 @@ from isaaclab.utils import configclass
 
 from ... import mdp
 from ...velocity_env_cfg import EstimationObservationsCfg
-from .rough_env_cfg import UnitreeGo2RoughEnvCfg
+from .rough_env_cfg import Go2RoughEnvCfg
 
 
 @configclass
@@ -41,7 +41,7 @@ class VisionObservationsCfg(EstimationObservationsCfg):
 
 
 @configclass
-class UnitreeGo2VisionEnvCfg(UnitreeGo2RoughEnvCfg):
+class Go2VisionEnvCfg(Go2RoughEnvCfg):
     """Reuse Rough dynamics and rewards; expose the existing scan as a spatial map.
 
     Map extent and resolution remain controlled by scene.height_scanner.pattern_cfg.

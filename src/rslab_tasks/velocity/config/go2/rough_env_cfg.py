@@ -8,23 +8,23 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Configuration for the Unitree Go2 velocity-tracking environment on rough terrain."""
+"""Configuration for the Go2 velocity-tracking environment on rough terrain."""
 
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass, replace
 
-from rslab.assets.robots.unitree import UNITREE_GO2_CFG
+from rslab.assets.robots.unitree import GO2_CFG
 
 from ... import mdp
 from ...velocity_env_cfg import EstimationObservationsCfg, LocomotionVelocityRoughEnvCfg, RewardsCfg
 
-# UNITREE_GO2_CFG.init_state.pos is (0, 0, 0.4) -- the asset's own authored standing height.
+# GO2_CFG.init_state.pos is (0, 0, 0.4) -- the asset's own authored standing height.
 _GO2_STANDING_HEIGHT = 0.4
 
 
 @configclass
-class UnitreeGo2Rewards(RewardsCfg):
+class Go2Rewards(RewardsCfg):
     """Adds a base-height term on top of the shared velocity rewards.
 
     The stock velocity task has no term constraining base height. Go2 carries colliders on its
@@ -41,17 +41,17 @@ class UnitreeGo2Rewards(RewardsCfg):
 
 
 @configclass
-class UnitreeGo2RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
-    """Configuration for the Unitree Go2 velocity-tracking environment on rough terrain."""
+class Go2RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
+    """Configuration for the Go2 velocity-tracking environment on rough terrain."""
 
     observations: EstimationObservationsCfg = EstimationObservationsCfg()
-    rewards: UnitreeGo2Rewards = UnitreeGo2Rewards()
+    rewards: Go2Rewards = Go2Rewards()
 
     def __post_init__(self):
         super().__post_init__()
 
         # scene
-        self.scene.robot = replace(UNITREE_GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = replace(GO2_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.scene.height_scanner.prim_path = "{ENV_REGEX_NS}/Robot/base"
         # scale down the terrains because the robot is small
         terrains = self.scene.terrain.terrain_generator.sub_terrains

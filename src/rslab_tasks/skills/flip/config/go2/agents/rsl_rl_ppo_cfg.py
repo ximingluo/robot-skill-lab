@@ -11,13 +11,13 @@ from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPp
 
 
 @configclass
-class UnitreeGo2SideFlipPPORunnerCfg(RslRlOnPolicyRunnerCfg):
-    """PPO configuration for the Unitree Go2 sideflip task."""
+class Go2SideFlipPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+    """PPO configuration for the Go2 sideflip task."""
 
     num_steps_per_env = 24
     max_iterations = 1500
     save_interval = 50
-    experiment_name = "unitree_go2_sideflip"
+    experiment_name = "go2_sideflip"
     obs_groups = {"actor": ["policy"], "critic": ["critic"]}
     actor = RslRlMLPModelCfg(
         hidden_dims=[512, 256, 128],
@@ -47,14 +47,14 @@ class UnitreeGo2SideFlipPPORunnerCfg(RslRlOnPolicyRunnerCfg):
 
 
 @configclass
-class UnitreeGo2FrontFlipPPORunnerCfg(UnitreeGo2SideFlipPPORunnerCfg):
-    """PPO configuration for the Unitree Go2 frontflip task."""
+class Go2FrontFlipPPORunnerCfg(Go2SideFlipPPORunnerCfg):
+    """PPO configuration for the Go2 frontflip task."""
 
-    experiment_name = "unitree_go2_frontflip"
+    experiment_name = "go2_frontflip"
 
 
 @configclass
-class UnitreeGo2BackFlipPPORunnerCfg(UnitreeGo2SideFlipPPORunnerCfg):
-    """PPO configuration for the Unitree Go2 backflip task."""
+class Go2BackFlipPPORunnerCfg(Go2SideFlipPPORunnerCfg):
+    """PPO configuration for the Go2 backflip task."""
 
-    experiment_name = "unitree_go2_backflip"
+    experiment_name = "go2_backflip"

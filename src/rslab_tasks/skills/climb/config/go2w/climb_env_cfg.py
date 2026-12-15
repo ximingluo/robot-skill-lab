@@ -15,7 +15,7 @@ from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.sensors import RayCasterCfg, patterns
 from isaaclab.utils import configclass, replace
 
-from rslab.assets.robots.unitree import UNITREE_GO2W_CFG
+from rslab.assets.robots.unitree import GO2W_CFG
 from rslab.envs.skills_env_cfg import (
     ActionsCfg,
     CommandsCfg,
@@ -205,7 +205,7 @@ class ClimbCurriculumCfg(CurriculumCfg):
 
 
 @configclass
-class UnitreeGo2WClimbEnvCfg(ClimbEnvCfg):
+class Go2WClimbEnvCfg(ClimbEnvCfg):
     """Go2W climb environment configuration."""
 
     feet_body_names: list[str] = ["FL_foot", "FR_foot", "RL_foot", "RR_foot"]
@@ -224,7 +224,7 @@ class UnitreeGo2WClimbEnvCfg(ClimbEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         # scene
-        self.scene.robot = replace(UNITREE_GO2W_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = replace(GO2W_CFG, prim_path="{ENV_REGEX_NS}/Robot")
         self.episode_length_s = 10.0
         self.scene.contact_forces.prim_path = "{ENV_REGEX_NS}/Robot/Geometry/.*"
         for name in self.foot_scanners:

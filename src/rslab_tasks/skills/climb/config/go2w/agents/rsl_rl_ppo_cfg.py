@@ -11,13 +11,13 @@ from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPp
 
 
 @configclass
-class UnitreeGo2WClimbPPORunnerCfg(RslRlOnPolicyRunnerCfg):
-    """PPO configuration for the Unitree Go2W climb task."""
+class Go2WClimbPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+    """PPO configuration for the Go2W climb task."""
 
     num_steps_per_env = 24
     max_iterations = 1500
     save_interval = 50
-    experiment_name = "unitree_go2w_climb"
+    experiment_name = "go2w_climb"
     obs_groups = {"actor": ["policy"], "critic": ["critic"]}
     actor = RslRlMLPModelCfg(
         hidden_dims=[512, 256, 128],
