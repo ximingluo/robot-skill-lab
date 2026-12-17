@@ -31,13 +31,15 @@ class ClimbEnv(ManagerBasedRLEnv):
         self._feet_contact_ids, _ = self._contact_sensor.find_bodies(self.cfg.feet_body_names, preserve_order=True)
         self._feet_body_ids, _ = self._robot.find_bodies(self.cfg.feet_body_names, preserve_order=True)
         # climb progress
-        self.previous_progress = torch.zeros(self.num_envs, device=self.device)
+        self.previous_wheel_progress = torch.zeros(self.num_envs, 4, device=self.device)
         # episode
         self._succeeded = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self._best_progress = torch.zeros(self.num_envs, device=self.device)
         # assistance
         self.assistance_attempted = torch.zeros_like(self._succeeded)
         self.assistance_step = torch.full((self.num_envs,), -2, dtype=torch.long, device=self.device)
+        self.pending_rotation = torch.zeros_like(self._succeeded)
+        self.turn_steps = torch.zeros_like(self.assistance_step)
         super().load_managers()
 
     """
@@ -75,10 +77,9 @@ class ClimbEnv(ManagerBasedRLEnv):
         return self.lift_ratio.clamp(0.0, 1.0) * proximity * self.pit_envs[:, None]
 
     @property
-    def progress(self):
-        """Mean lift across all four wheels, frozen after first success."""
-        current = self.wheel_progress.mean(dim=-1)
-        return torch.where(self._succeeded, self.previous_progress, current)
+    def before_success(self):
+        """Include the first successful step so the final lift still earns progress."""
+        return self.pit_envs & ~self._succeeded
 
     @property
     def best_progress(self):
@@ -86,16 +87,20 @@ class ClimbEnv(ManagerBasedRLEnv):
         return torch.maximum(self._best_progress, self.wheel_progress.sum(dim=-1))
 
     @property
-    def on_platform(self):
-        """All four wheels supported on the upper surface of their original tile."""
+    def feet_on_tile(self):
+        """Return a per-wheel mask for the terrain tile where the episode started."""
         offsets = (self.feet_position[..., :2] - self.scene.env_origins[:, None, :2]).abs()
         size = self.scene.terrain.cfg.terrain_generator.size
-        same_tile = (offsets < offsets.new_tensor(size) / 2).all(dim=-1)
+        return (offsets < offsets.new_tensor(size) / 2).all(dim=-1)
+
+    @property
+    def on_platform(self):
+        """All four wheels supported on the upper surface of their original tile."""
         ground = torch.stack(
             [self.scene[name].data.ray_hits_w.torch[:, 0, 2] for name in self.cfg.foot_scanners], dim=-1
         )
         force_z = self._contact_sensor.data.net_forces_w.torch[:, self._feet_contact_ids, 2]
-        on_top = (self.edge_distance >= 0.0) & same_tile & (ground.abs() < 0.01)
+        on_top = (self.edge_distance >= 0.0) & self.feet_on_tile & (ground.abs() < 0.01)
         supported = (force_z > 1.0) & (self.feet_position[..., 2] >= self.cfg.wheel_radius - 0.02)
         return (on_top & supported).all(dim=-1) & self.pit_envs
 
@@ -115,7 +120,7 @@ class ClimbEnv(ManagerBasedRLEnv):
 
     def step(self, action):
         """Advance one control step after storing the previous task state."""
-        self.previous_progress.copy_(self.progress)
+        self.previous_wheel_progress.copy_(self.wheel_progress)
         self._best_progress.copy_(self.best_progress)
         self._succeeded.copy_(self.succeeded)
         return super().step(action)
@@ -135,12 +140,14 @@ class ClimbEnv(ManagerBasedRLEnv):
 
         # reset
         super()._reset_idx(env_ids)
-        self.previous_progress[env_ids] = 0.0
+        self.previous_wheel_progress[env_ids] = 0.0
         self._best_progress[env_ids] = 0.0
         self._succeeded[env_ids] = False
         # assistance
         self.assistance_attempted[env_ids] = False
         self.assistance_step[env_ids] = -2
+        self.pending_rotation[env_ids] = False
+        self.turn_steps[env_ids] = 0
 
         # metrics
         self.extras["log"]["Metrics/success_rate"] = success

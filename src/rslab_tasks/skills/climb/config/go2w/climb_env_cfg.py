@@ -34,12 +34,14 @@ LEGS = SceneEntityCfg("robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".
 
 
 def foot_scanner(leg):
+    # Newton's default ray caster also hits the wheel above the terrain.
     return RayCasterCfg(
         prim_path=f"{{ENV_REGEX_NS}}/Robot/Geometry/base/{leg}_hip/{leg}_thigh/{leg}_calf/{leg}_foot",
         offset=RayCasterCfg.OffsetCfg(pos=(0.0, 0.0, 20.0)),
         ray_alignment="world",
         pattern_cfg=patterns.GridPatternCfg(resolution=0.1, size=(0.0, 0.0)),
         mesh_prim_paths=["/World/ground"],
+        global_world_only=True,
     )
 
 
@@ -79,6 +81,7 @@ class ClimbSceneCfg(SkillsSceneCfg):
         ray_alignment="yaw",
         pattern_cfg=patterns.GridPatternCfg(resolution=0.1, size=(1.6, 1.0)),
         mesh_prim_paths=["/World/ground"],
+        global_world_only=True,
     )
     foot_scanner_FL = foot_scanner("FL")
     foot_scanner_FR = foot_scanner("FR")
@@ -144,7 +147,11 @@ class ClimbEventsCfg(EventsCfg):
     """Events for the climb baseline."""
 
     assistance = EventTerm(
-        func=mdp.assist_climb, mode="interval", interval_range_s=(0.0, 0.0), params={"iteration": 500}
+        func=mdp.assist_climb,
+        mode="interval",
+        interval_range_s=(0.0, 0.0),
+        is_global_time=True,
+        params={"iteration": 500},
     )
 
 
@@ -158,24 +165,33 @@ class ClimbRewardsCfg(RewardsCfg):
     climb_success = RewTerm(func=mdp.climb_success, weight=1.0)
     heading_l2 = RewTerm(func=mdp.heading_l2, weight=-0.1)
     assistance_cost = RewTerm(func=mdp.assistance_cost, weight=-1.0)
+
     track_lin_vel_xy_exp = RewTerm(
         func=mdp.track_lin_vel_xy_exp, weight=1.0, params={"command_name": "base_velocity", "std": 0.5}
     )
     track_ang_vel_z_exp = RewTerm(
         func=mdp.track_ang_vel_z_exp, weight=0.5, params={"command_name": "base_velocity", "std": 0.5}
     )
+
     # -- penalties
-    joint_pos_penalty = RewTerm(
-        func=mdp.joint_pos_penalty,
-        weight=-0.5,
-        params={
-            "command_name": "base_velocity",
-            "asset_cfg": SceneEntityCfg("robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]),
-            "stand_still_scale": 5.0,
-            "velocity_threshold": 0.5,
-            "command_threshold": 0.1,
-        },
+    lin_vel_z_l2 = RewTerm(func=mdp.lin_vel_z_l2, weight=-1.0)
+    ang_vel_xy_l2 = RewTerm(func=mdp.ang_vel_xy_l2, weight=-0.025)
+    joint_deviation_thigh_l1 = RewTerm(
+        func=mdp.joint_deviation_l1,
+        weight=-0.02,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=".*_thigh_joint")},
     )
+    joint_deviation_calf_l1 = RewTerm(
+        func=mdp.joint_deviation_l1,
+        weight=-0.01,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=".*_calf_joint")},
+    )
+    # pace_energy = RewTerm(
+    #     func=mdp.pace_energy,
+    #     weight=-1.6e-4,
+    #     # Approximate all motors using the hip speed and torque limits until measured losses are available.
+    #     params={"copper_loss_coeff": 30.1 / 23.7, "regen_efficiency": 0.15},
+    # )
     joint_acc_wheel_l2 = RewTerm(
         func=mdp.joint_acc_l2,
         weight=-1.5e-9,
@@ -202,6 +218,7 @@ class ClimbCurriculumCfg(CurriculumCfg):
     """Curriculum for the climb baseline."""
 
     terrain_levels = CurrTerm(func=mdp.terrain_levels)
+    pit_terrain_levels = CurrTerm(func=mdp.pit_terrain_levels)
 
 
 @configclass
@@ -225,6 +242,7 @@ class Go2WClimbEnvCfg(ClimbEnvCfg):
         super().__post_init__()
         # scene
         self.scene.robot = replace(GO2W_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot.actuators["wheels"].armature = 0.01
         self.episode_length_s = 10.0
         self.scene.contact_forces.prim_path = "{ENV_REGEX_NS}/Robot/Geometry/.*"
         for name in self.foot_scanners:
@@ -236,6 +254,7 @@ class Go2WClimbEnvCfg(ClimbEnvCfg):
         self.observations.policy.base_lin_vel = None
         for group in (self.observations.policy, self.observations.critic):
             group.joint_pos.params["asset_cfg"] = replace(LEGS)
+            group.joint_vel.scale = 0.05
         # reset
         self.events.reset_base.params["pose_range"] = {"x": (-0.5, 0.5), "y": (-0.5, 0.5)}
         self.events.add_base_mass = None
@@ -255,3 +274,5 @@ class Go2WClimbEnvCfg(ClimbEnvCfg):
         super().play_mode()
         self.events.assistance = None
         self.curriculum.terrain_levels = None
+        self.curriculum.pit_terrain_levels = None
+        self.scene.terrain.max_init_terrain_level = None

@@ -14,7 +14,7 @@ from isaaclab.utils import configclass
 
 
 class ClimbVelocityCommand(UniformVelocityCommand):
-    """Restrict pit commands to forward travel with world +X heading.
+    """Keep pit forward velocity nonnegative and target world +X heading.
 
     Other terrain types keep the base velocity sampler. Commands below the minimum
     norm become standing commands until the next resampling.
@@ -23,7 +23,6 @@ class ClimbVelocityCommand(UniformVelocityCommand):
     def __init__(self, cfg, env):
         """Identify pit environments for terrain-specific command sampling."""
         super().__init__(cfg, env)
-        # Identify pit environments to restrict their commands to forward motion and world +X heading.
         generator = env.scene.terrain.cfg.terrain_generator
         weights = [sub.proportion for sub in generator.sub_terrains.values()]
         index = list(generator.sub_terrains).index("pits")
@@ -39,7 +38,7 @@ class ClimbVelocityCommand(UniformVelocityCommand):
     """
 
     def _resample_command(self, env_ids):
-        """Sample base commands, then constrain pit environments to forward travel."""
+        """Restrict pit commands to forward travel with world +X heading."""
         super()._resample_command(env_ids)
         # pit commands
         ids = torch.arange(self.num_envs, device=self.device)[env_ids]

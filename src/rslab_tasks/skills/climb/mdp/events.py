@@ -21,56 +21,109 @@ if TYPE_CHECKING:
 
 def assist_climb(
     env: ManagerBasedEnv,
-    env_ids: torch.Tensor | slice,
+    env_ids: torch.Tensor | slice | None,
     iteration: int = 500,
     strength: float = 1.0,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> None:
-    """Assist a slipping pit climb once per episode by correcting root velocity.
+    """Help a slipping robot clear the pit edge and level its body before landing.
 
-    Eligible environments have lost progress after approaching the platform. The selection
-    probability rises from 0.2 to 0.4, then decays to zero over ``iteration`` PPO iterations
-    of 24 steps. Each environment receives at most one draw per episode.
+    A pit environment qualifies for a single draw per episode when the sum of its four
+    wheel progress scores reaches at least 0.4 and then drops by at least 0.2 from its
+    peak. A failed draw also consumes the attempt. The probability rises linearly from
+    0.2 to 0.4 over the first half of the schedule, then follows a cosine decay to zero.
 
-    The target lies 0.3 m beyond the forward pit edge, at the nominal base height above
-    the platform. Linear and pitch corrections use the original velocity assistance rule.
+    Assistance changes the root velocity in two stages:
+
+    * At launch, set the vertical speed for the larger of the base and rear-wheel
+      clearance requirements. Aim 0.3 m beyond the forward edge at the trajectory
+      apex without reducing the robot's existing forward speed.
+    * On subsequent steps, start correcting pitch once the base reaches 0.6 m below
+      its nominal standing height on the platform. Stop at a pitch of -0.05 rad or
+      higher, after 0.8 s of correction, or on climb success. Pending corrections
+      continue after the schedule stops accepting new launches.
+
+    Args:
+        env: Climb environment with per-episode wheel progress and assistance state.
+        env_ids: Environments to update. A global interval event passes None for all environments.
+        iteration: Schedule duration in PPO iterations of 24 control steps each.
+            Nonpositive values disable new launches.
+        strength: Multiplier for the target forward, vertical, and pitch velocities.
+        asset_cfg: Robot whose root velocity is updated in the world frame.
     """
-    # -- selection
-    progress = env.common_step_counter / (iteration * 24) if iteration > 0 else 1.0
-    if progress >= 1.0:
+    # Each PPO iteration collects 24 environment steps.
+    schedule_steps = iteration * 24
+    if env.common_step_counter >= schedule_steps and not env.pending_rotation.any():
         return
-    probability = 0.2 + 0.4 * progress if progress <= 0.5 else 0.2 * (1.0 + math.cos(math.pi * (2.0 * progress - 1.0)))
-    slipped = (env.best_progress >= 0.4) & (env.best_progress - env.wheel_progress.sum(dim=-1) >= 0.2)
-    eligible = env.pit_envs & slipped & ~env.succeeded & ~env.assistance_attempted
-    env_ids = torch.arange(env.num_envs, device=env.device)[env_ids]
-    env_ids = env_ids[eligible[env_ids]]
-    env.assistance_attempted[env_ids] = True
-    env_ids = env_ids[torch.rand(env_ids.shape, device=env.device) < probability]
-    if env_ids.numel() == 0:
+    pits = env.pit_envs
+    if env_ids is not None:
+        pits = torch.zeros_like(env.pit_envs)
+        pits[env_ids] = env.pit_envs[env_ids]
+
+    asset = env.scene[asset_cfg.name]
+    data = asset.data
+    base_height = asset.cfg.init_state.pos[2]
+
+    # -- angular velocity assistance
+    # Finish ongoing corrections even after the launch schedule ends.
+    succeeded = env.succeeded
+    env.pending_rotation &= ~(pits & succeeded)
+    # Once started, continue correcting pitch even if the base drops below the threshold.
+    ready = data.root_pos_w.torch[:, 2] >= base_height - 0.6
+    rotating = pits & env.pending_rotation & (ready | (env.turn_steps > 0))
+    turn_ids = rotating.nonzero().flatten()
+    if turn_ids.numel() > 0:
+        gravity = data.projected_gravity_b.torch[turn_ids]
+        pitch = torch.atan2(gravity[:, 0], -gravity[:, 2])
+        env.turn_steps[turn_ids] += 1
+        finished = (pitch >= -0.05) | (env.turn_steps[turn_ids] >= math.ceil(0.8 / env.step_dt))
+        target_rate = (strength * 6.0 * (-pitch).clamp_min(0.0)).clamp_max(3.0)
+        target_rate[finished] = 0.0
+
+        # Project onto the body pitch axis in world coordinates to preserve roll and yaw rates.
+        axis = torch.zeros_like(gravity)
+        axis[:, 1] = 1.0
+        axis = math_utils.quat_apply(data.root_quat_w.torch[turn_ids], axis)
+        velocity = data.root_vel_w.torch[turn_ids]
+        current_rate = (velocity[:, 3:] * axis).sum(dim=1)
+        velocity[:, 3:] += (target_rate - current_rate)[:, None] * axis
+        asset.write_root_velocity_to_sim_index(root_velocity=velocity, env_ids=turn_ids.int())
+        env.pending_rotation[turn_ids[finished]] = False
+
+    # -- assistance schedule
+    if env.common_step_counter >= schedule_steps:
+        return
+    progress = env.common_step_counter / schedule_steps
+    if progress <= 0.5:
+        probability = 0.2 + 0.4 * progress
+    else:
+        probability = 0.2 * (1.0 + math.cos(math.pi * (2.0 * progress - 1.0)))
+
+    # -- environment selection
+    best = env.best_progress
+    slipped = (best >= 0.4) & (best - env.wheel_progress.sum(dim=-1) >= 0.2)
+    eligible = pits & slipped & ~succeeded & ~env.assistance_attempted
+    candidates = eligible.nonzero().flatten()
+    # Consume the attempt before sampling so a failed draw cannot be retried.
+    env.assistance_attempted[candidates] = True
+    launch_ids = candidates[torch.rand(candidates.shape, device=env.device) < probability]
+    if launch_ids.numel() == 0:
         return
 
-    # -- assistance
-    # extract the used quantities
-    asset = env.scene[asset_cfg.name]
-    target = asset.data.root_pos_w.torch[env_ids].clone()
+    # -- linear velocity assistance
+    position = data.root_pos_w.torch[launch_ids]
+    # The base may already clear the platform while the rear wheels are still in the pit.
+    rear_z = env.feet_position[launch_ids, 2:, 2].amin(dim=1)
+    height_gap = torch.maximum(base_height - position[:, 2], env.cfg.wheel_radius - rear_z).clamp_min(0.0)
+    flight_time = (2.0 * height_gap / 9.81).sqrt().clamp_min(0.25)
     platform_width = env.scene.terrain.cfg.terrain_generator.sub_terrains["pits"].platform_width
-    target[:, 0] = env.scene.env_origins[env_ids, 0] + platform_width / 2 + 0.3
-    # Standard pit tiles have their upper surface at world Z = 0.
-    target[:, 2] = asset.cfg.init_state.pos[2]
-    velocity = asset.data.root_vel_w.torch[env_ids].clone()
-    # compute the assisted linear velocity
-    position_error = target - asset.data.root_pos_w.torch[env_ids]
-    velocity[:, :2] = (5.0 * strength * position_error[:, :2]).clamp(-3.0, 3.0)
-    velocity[:, 2] = strength * torch.sqrt(2.0 * -env.cfg.sim.gravity[2] * position_error[:, 2].clamp_min(0.0))
-    # compute the pitch error
-    gravity = asset.data.projected_gravity_b.torch[env_ids]
-    pitch = torch.atan2(gravity[:, 0], -gravity[:, 2])
-    quat = asset.data.root_quat_w.torch[env_ids]
-    # transform angular velocity into the body frame
-    angular_velocity = math_utils.quat_apply_inverse(quat, velocity[:, 3:])
-    # set the assisted pitch velocity
-    angular_velocity[:, 1] = (-6.0 * strength * pitch).clamp(-3.0, 3.0)
-    # transform angular velocity into the world frame
-    velocity[:, 3:] = math_utils.quat_apply(quat, angular_velocity)
-    asset.write_root_velocity_to_sim_index(root_velocity=velocity, env_ids=env_ids)
-    env.assistance_step[env_ids] = env.common_step_counter
+    edge_x = env.scene.env_origins[launch_ids, 0] + platform_width / 2
+    distance = (edge_x + 0.3 - position[:, 0]).clamp_min(0.0)
+
+    # Preserve forward momentum when the robot is already fast enough to clear the edge.
+    velocity = data.root_vel_w.torch[launch_ids]
+    velocity[:, 0] = torch.maximum(velocity[:, 0], (strength * distance / flight_time).clamp_max(3.0))
+    velocity[:, 2] = strength * (2.0 * 9.81 * height_gap).sqrt()
+    asset.write_root_velocity_to_sim_index(root_velocity=velocity, env_ids=launch_ids.int())
+    env.assistance_step[launch_ids] = env.common_step_counter
+    env.pending_rotation[launch_ids] = True

@@ -11,11 +11,9 @@ import torch
 def terrain_levels(env, env_ids):
     """Adjust terrain difficulty from climbing or walking performance.
 
-    Pit environments advance after unassisted success and regress after unassisted
-    failure with a moving command. Assisted pit episodes keep their level. Other
-    terrains use traveled distance relative to tile size and commanded distance.
-
-    The initial reset only reports the level; later calls also update environment origins.
+    Pit success advances one level with or without assistance. Only unassisted
+    failure with a moving command lowers the level. Other terrains use traveled
+    distance relative to tile size and commanded distance.
 
     Args:
         env: The climbing environment with generated terrain and episode outcomes.
@@ -24,10 +22,6 @@ def terrain_levels(env, env_ids):
     Returns:
         Mean terrain level across all environments for logging.
     """
-    # No episode has completed at the initial reset.
-    if env.common_step_counter == 0:
-        return env.scene.terrain.terrain_levels.float().mean()
-
     # walking performance
     terrain = env.scene.terrain
     distance = torch.linalg.vector_norm(
@@ -40,9 +34,18 @@ def terrain_levels(env, env_ids):
     # terrain-specific promotion and demotion
     pit = env.pit_envs[env_ids]
     assisted = env.assistance_step[env_ids] >= 0
-    up = torch.where(pit, env.succeeded[env_ids] & ~assisted, distance > terrain.cfg.terrain_generator.size[0] / 2)
-    down = torch.where(pit, ~env.succeeded[env_ids] & ~assisted & moving, (distance < commanded_distance) & ~up)
+    succeeded = env.succeeded[env_ids]
+    walk_up = distance > terrain.cfg.terrain_generator.size[0] / 2
+    up = torch.where(pit, succeeded, walk_up)
+    down = torch.where(pit, ~succeeded & ~assisted & moving, (distance < commanded_distance) & ~walk_up)
 
     # update levels and spawn origins
     terrain.update_env_origins(env_ids, up, down)
     return terrain.terrain_levels.float().mean()
+
+
+def pit_terrain_levels(env, env_ids):
+    """Report the mean level of all pit environments after the terrain update."""
+    pit = env.pit_envs
+    levels = env.scene.terrain.terrain_levels
+    return (levels * pit).sum() / pit.sum().clamp_min(1)
