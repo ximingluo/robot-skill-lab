@@ -395,6 +395,7 @@ class CurriculumCfg:
     """Curriculum terms for the MDP."""
 
     terrain_levels = CurrTerm(func=mdp.terrain_levels_vel)
+    upstairs_terrain_levels = CurrTerm(func=mdp.upstairs_terrain_levels)
 
 
 ##

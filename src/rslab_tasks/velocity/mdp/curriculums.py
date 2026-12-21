@@ -88,3 +88,29 @@ def terrain_levels_vel(
     terrain.update_env_origins(env_ids, move_up, move_down)
     # return the mean terrain level
     return torch.mean(terrain.terrain_levels.float())
+
+
+class upstairs_terrain_levels(ManagerTermBase):
+    """Report the mean level of all uphill stair environments after the terrain update."""
+
+    def __init__(self, cfg: CurriculumTermCfg, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        terrain = env.scene.terrain
+        generator = terrain.cfg.terrain_generator
+        self._env_ids = None
+        if generator is None or not generator.curriculum or "pyramid_stairs_inv" not in generator.sub_terrains:
+            return
+
+        # The inverted pyramid starts at the bottom. Curriculum columns stay fixed when levels change.
+        weights = [sub.proportion for sub in generator.sub_terrains.values()]
+        index = list(generator.sub_terrains).index("pyramid_stairs_inv")
+        lower = sum(weights[:index]) / sum(weights)
+        upper = sum(weights[: index + 1]) / sum(weights)
+        # Match TerrainGenerator's offset when assigning columns by cumulative proportion.
+        fraction = terrain.terrain_types / generator.num_cols + 0.001
+        self._env_ids = torch.where((fraction >= lower) & (fraction < upper))[0]
+
+    def __call__(self, env: ManagerBasedRLEnv, env_ids: Sequence[int]) -> torch.Tensor | None:
+        if self._env_ids is None or self._env_ids.numel() == 0:
+            return None
+        return env.scene.terrain.terrain_levels[self._env_ids].float().mean()

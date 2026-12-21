@@ -15,6 +15,12 @@ Manager-based 速度追踪任务复制、适配。
 - 目标为平面线速度和偏航角速度；每 10 秒重采样命令。
 - 默认通过航向误差生成偏航角速度，2% 环境使用站立命令。
 
+## Curriculum
+
+`Curriculum/terrain_levels` 记录所有环境的平均地形等级。
+`Curriculum/upstairs_terrain_levels` 记录升降级后所有上楼梯环境（`pyramid_stairs_inv`）的平均等级。
+仅在启用地形课程且存在上楼梯环境时记录该指标。
+
 ## Rewards
 
 > Isaac Lab 中，同类任务或机器人可以复用一套奖励函数。

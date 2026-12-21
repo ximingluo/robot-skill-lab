@@ -23,13 +23,14 @@ __all__ = [
     "terrain_out_of_bounds",
     "track_ang_vel_z_world_exp",
     "track_lin_vel_xy_yaw_frame_exp",
+    "upstairs_terrain_levels",
 ]
 
 from isaaclab.envs.mdp import *
 
 from rslab.envs.mdp.rewards import joint_acc_l2
 
-from .curriculums import modify_reward_weight_half_life, terrain_levels_vel
+from .curriculums import modify_reward_weight_half_life, terrain_levels_vel, upstairs_terrain_levels
 from .observations import HeightMap, RMAObservations
 from .rewards import (
     feet_air_time,
