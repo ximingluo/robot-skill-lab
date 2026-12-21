@@ -49,6 +49,8 @@ obs = torch.cat(
 ```
 
 训练时为 Actor 的角速度、重力投影和关节状态加入均匀噪声。
+Actor 和 Critic 的 16 维 `joint_vel`（12 个腿关节和 4 个轮子）均乘以 0.05。
+Actor 的关节速度噪声在缩放前为 `[-1.5, 1.5]`，缩放后为 `[-0.075, 0.075]`。
 Critic 读取无噪声的 `critic` 组，在上述观测前加入 `base_lin_vel`，Rough 还在末尾加入 `height_scan`。
 
 ## Curriculum

@@ -30,8 +30,6 @@ from rslab.envs.skills_env_cfg import (
 from ... import mdp
 from ...climb_env_cfg import ClimbEnvCfg
 
-LEGS = SceneEntityCfg("robot", joint_names=[".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"])
-
 
 def foot_scanner(leg):
     # Newton's default ray caster also hits the wheel above the terrain.
@@ -252,9 +250,14 @@ class Go2WClimbEnvCfg(ClimbEnvCfg):
         self.actions.joint_pos.scale = 0.25
         # observations
         self.observations.policy.base_lin_vel = None
-        for group in (self.observations.policy, self.observations.critic):
-            group.joint_pos.params["asset_cfg"] = replace(LEGS)
-            group.joint_vel.scale = 0.05
+        self.observations.policy.joint_pos.params["asset_cfg"] = SceneEntityCfg(
+            "robot", joint_names=self.actions.joint_pos.joint_names
+        )
+        self.observations.critic.joint_pos.params["asset_cfg"] = SceneEntityCfg(
+            "robot", joint_names=self.actions.joint_pos.joint_names
+        )
+        self.observations.policy.joint_vel.scale = 0.05
+        self.observations.critic.joint_vel.scale = 0.05
         # reset
         self.events.reset_base.params["pose_range"] = {"x": (-0.5, 0.5), "y": (-0.5, 0.5)}
         self.events.add_base_mass = None
@@ -262,12 +265,18 @@ class Go2WClimbEnvCfg(ClimbEnvCfg):
         # rewards
         self.rewards.joint_deviation_l1.weight = -0.1
         self.rewards.joint_deviation_l1.params = {"asset_cfg": SceneEntityCfg("robot", joint_names=".*_hip_joint")}
-        self.rewards.dof_torques_l2.params = {"asset_cfg": replace(LEGS)}
+        self.rewards.dof_torques_l2.params = {
+            "asset_cfg": SceneEntityCfg("robot", joint_names=self.actions.joint_pos.joint_names)
+        }
         self.rewards.dof_torques_l2.weight = -1e-7
         self.rewards.dof_acc_l2.func = mdp.joint_acc_l2
-        self.rewards.dof_acc_l2.params = {"asset_cfg": replace(LEGS)}
+        self.rewards.dof_acc_l2.params = {
+            "asset_cfg": SceneEntityCfg("robot", joint_names=self.actions.joint_pos.joint_names)
+        }
         self.rewards.dof_acc_l2.weight = -1e-7
-        self.rewards.dof_pos_limits.params = {"asset_cfg": replace(LEGS)}
+        self.rewards.dof_pos_limits.params = {
+            "asset_cfg": SceneEntityCfg("robot", joint_names=self.actions.joint_pos.joint_names)
+        }
         self.rewards.dof_pos_limits.weight = -2.0
 
     def play_mode(self):

@@ -125,6 +125,9 @@ class Go2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         # actions
         self.actions.joint_pos.scale = 0.25
         self.actions.joint_pos.joint_names = [".*_hip_joint", ".*_thigh_joint", ".*_calf_joint"]
+        # observations
+        self.observations.policy.joint_vel.scale = 0.05
+        self.observations.critic.joint_vel.scale = 0.05
         # rewards
         self.rewards.feet_air_time.params["sensor_cfg"].body_names = ".*_foot"
         self.rewards.feet_air_time.weight = 0.0
