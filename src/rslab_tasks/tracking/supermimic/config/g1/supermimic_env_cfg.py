@@ -77,6 +77,7 @@ class G1SuperMimicEnvCfg(SuperMimicEnvCfg):
             for actuator in self.scene.robot.actuators.values()
             for pattern in actuator.joint_names_expr
         }
+        self.commands.motion.motion_file = str(RSLAB_ASSETS_DIR / "data/g1/database/loco_walk.npz")
         self.commands.motion.anchor_body_name = "pelvis"
         self.commands.motion.body_names = (
             "pelvis",
