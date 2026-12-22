@@ -1,0 +1,22 @@
+<mujoco model="replay">
+  <visual>
+    <headlight ambient="0.25 0.25 0.25" diffuse="0.34 0.34 0.34" specular="0.15 0.15 0.15"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" width="512" height="512" rgb1="0.76 0.83 0.91" rgb2="0.96 0.97 0.98"/>
+    <texture name="replay_grid" type="2d" builtin="checker" width="250" height="250" rgb1="0.93 0.93 0.93" rgb2="0.93 0.93 0.93" mark="edge" markrgb="0 0 0"/>
+
+    <material name="replay_ground" texture="replay_grid" texuniform="true" texrepeat="5 5" reflectance="0"/>
+    <material name="replay_blue" texture="replay_grid" texuniform="true" texrepeat="5 5" rgba="0.24 0.52 0.82 1" specular="0.12" shininess="0.08"/>
+    <material name="replay_green" texture="replay_grid" texuniform="true" texrepeat="5 5" rgba="0.26 0.67 0.40 1" specular="0.12" shininess="0.08"/>
+    <material name="replay_yellow" texture="replay_grid" texuniform="true" texrepeat="5 5" rgba="0.88 0.65 0.22 1" specular="0.12" shininess="0.08"/>
+    <material name="replay_orange" texture="replay_grid" texuniform="true" texrepeat="5 5" rgba="0.88 0.36 0.22 1" specular="0.12" shininess="0.08"/>
+    <material name="replay_purple" texture="replay_grid" texuniform="true" texrepeat="5 5" rgba="0.56 0.38 0.75 1" specular="0.12" shininess="0.08"/>
+  </asset>
+
+  <worldbody>
+    <light type="directional" pos="0 0 5" dir="0 0 -1" castshadow="false"
+           diffuse="0.63 0.63 0.63" specular="0.18 0.18 0.18"/>
+  </worldbody>
+</mujoco>

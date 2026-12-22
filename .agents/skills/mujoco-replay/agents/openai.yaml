@@ -1,0 +1,9 @@
+# Copyright (c) 2026, ximingluo.
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+interface:
+  display_name: "MuJoCo Replay"
+  short_description: "Replay policies in MuJoCo with keyboard or gamepad controls"
+  default_prompt: "Use $mujoco-replay to launch an interactive policy replay and show me the controls."

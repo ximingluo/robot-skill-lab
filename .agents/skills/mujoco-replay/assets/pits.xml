@@ -1,0 +1,40 @@
+<mujoco model="pits">
+  <include file="scene.xml"/>
+  <statistic center="0 0 -0.5" extent="3"/>
+
+  <default>
+    <default class="course">
+      <geom type="box" material="replay_ground"/>
+      <site size="0.01" rgba="0 0 0 0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <frame childclass="course">
+      <!-- The rim stays at z = 0. Leave the openings clear of any ground plane. -->
+      <geom pos="12 22 -1" size="54 20 1"/>
+      <geom pos="12 -22 -1" size="54 20 1"/>
+      <geom pos="-22 0 -1" size="20 2 1"/>
+      <geom pos="46 0 -1" size="20 2 1"/>
+      <replicate count="4" offset="6 0 0">
+        <geom pos="3 0 -1" size="1 2 1"/>
+      </replicate>
+
+      <!-- Each start site marks the center of a 4 m square floor and stores its depth in meters. -->
+      <site name="start_0" pos="0 0 -0.5" user="0.5"/>
+      <geom pos="0 0 -1.25" size="2 2 0.75" material="replay_blue"/>
+
+      <site name="start_1" pos="6 0 -0.75" user="0.75"/>
+      <geom pos="6 0 -1.375" size="2 2 0.625" material="replay_green"/>
+
+      <site name="start_2" pos="12 0 -1" user="1"/>
+      <geom pos="12 0 -1.5" size="2 2 0.5" material="replay_yellow"/>
+
+      <site name="start_3" pos="18 0 -1.25" user="1.25"/>
+      <geom pos="18 0 -1.625" size="2 2 0.375" material="replay_orange"/>
+
+      <site name="start_4" pos="24 0 -1.5" user="1.5"/>
+      <geom pos="24 0 -1.75" size="2 2 0.25" material="replay_purple"/>
+    </frame>
+  </worldbody>
+</mujoco>

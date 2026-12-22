@@ -1,0 +1,91 @@
+<mujoco model="stairs">
+  <include file="scene.xml"/>
+  <statistic center="0 0 0.4" extent="3"/>
+
+  <default>
+    <default class="course">
+      <geom type="box"/>
+      <site size="0.01" rgba="0 0 0 0"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <geom name="ground" type="plane" size="0 0 0.1" material="replay_ground"/>
+
+    <!-- Each stage starts on level ground. The start site stores the riser height in meters. -->
+    <frame pos="0 0 0" childclass="course">
+      <site name="start_0" pos="0 0 0" user="0.1"/>
+      <geom pos="1.15 0 0.05" size="0.15 2 0.05" material="replay_blue"/>
+      <geom pos="1.45 0 0.1" size="0.15 2 0.1" material="replay_blue"/>
+      <geom pos="1.75 0 0.15" size="0.15 2 0.15" material="replay_blue"/>
+      <geom pos="2.05 0 0.2" size="0.15 2 0.2" material="replay_blue"/>
+      <geom pos="2.35 0 0.25" size="0.15 2 0.25" material="replay_blue"/>
+      <geom pos="3.5 0 0.3" size="1 2 0.3" material="replay_blue"/>
+      <geom pos="4.65 0 0.25" size="0.15 2 0.25" material="replay_blue"/>
+      <geom pos="4.95 0 0.2" size="0.15 2 0.2" material="replay_blue"/>
+      <geom pos="5.25 0 0.15" size="0.15 2 0.15" material="replay_blue"/>
+      <geom pos="5.55 0 0.1" size="0.15 2 0.1" material="replay_blue"/>
+      <geom pos="5.85 0 0.05" size="0.15 2 0.05" material="replay_blue"/>
+    </frame>
+
+    <frame pos="7 0 0" childclass="course">
+      <site name="start_1" pos="0 0 0" user="0.15"/>
+      <geom pos="1.15 0 0.075" size="0.15 2 0.075" material="replay_green"/>
+      <geom pos="1.45 0 0.15" size="0.15 2 0.15" material="replay_green"/>
+      <geom pos="1.75 0 0.225" size="0.15 2 0.225" material="replay_green"/>
+      <geom pos="2.05 0 0.3" size="0.15 2 0.3" material="replay_green"/>
+      <geom pos="2.35 0 0.375" size="0.15 2 0.375" material="replay_green"/>
+      <geom pos="3.5 0 0.45" size="1 2 0.45" material="replay_green"/>
+      <geom pos="4.65 0 0.375" size="0.15 2 0.375" material="replay_green"/>
+      <geom pos="4.95 0 0.3" size="0.15 2 0.3" material="replay_green"/>
+      <geom pos="5.25 0 0.225" size="0.15 2 0.225" material="replay_green"/>
+      <geom pos="5.55 0 0.15" size="0.15 2 0.15" material="replay_green"/>
+      <geom pos="5.85 0 0.075" size="0.15 2 0.075" material="replay_green"/>
+    </frame>
+
+    <frame pos="14 0 0" childclass="course">
+      <site name="start_2" pos="0 0 0" user="0.2"/>
+      <geom pos="1.15 0 0.1" size="0.15 2 0.1" material="replay_yellow"/>
+      <geom pos="1.45 0 0.2" size="0.15 2 0.2" material="replay_yellow"/>
+      <geom pos="1.75 0 0.3" size="0.15 2 0.3" material="replay_yellow"/>
+      <geom pos="2.05 0 0.4" size="0.15 2 0.4" material="replay_yellow"/>
+      <geom pos="2.35 0 0.5" size="0.15 2 0.5" material="replay_yellow"/>
+      <geom pos="3.5 0 0.6" size="1 2 0.6" material="replay_yellow"/>
+      <geom pos="4.65 0 0.5" size="0.15 2 0.5" material="replay_yellow"/>
+      <geom pos="4.95 0 0.4" size="0.15 2 0.4" material="replay_yellow"/>
+      <geom pos="5.25 0 0.3" size="0.15 2 0.3" material="replay_yellow"/>
+      <geom pos="5.55 0 0.2" size="0.15 2 0.2" material="replay_yellow"/>
+      <geom pos="5.85 0 0.1" size="0.15 2 0.1" material="replay_yellow"/>
+    </frame>
+
+    <frame pos="21 0 0" childclass="course">
+      <site name="start_3" pos="0 0 0" user="0.25"/>
+      <geom pos="1.15 0 0.125" size="0.15 2 0.125" material="replay_orange"/>
+      <geom pos="1.45 0 0.25" size="0.15 2 0.25" material="replay_orange"/>
+      <geom pos="1.75 0 0.375" size="0.15 2 0.375" material="replay_orange"/>
+      <geom pos="2.05 0 0.5" size="0.15 2 0.5" material="replay_orange"/>
+      <geom pos="2.35 0 0.625" size="0.15 2 0.625" material="replay_orange"/>
+      <geom pos="3.5 0 0.75" size="1 2 0.75" material="replay_orange"/>
+      <geom pos="4.65 0 0.625" size="0.15 2 0.625" material="replay_orange"/>
+      <geom pos="4.95 0 0.5" size="0.15 2 0.5" material="replay_orange"/>
+      <geom pos="5.25 0 0.375" size="0.15 2 0.375" material="replay_orange"/>
+      <geom pos="5.55 0 0.25" size="0.15 2 0.25" material="replay_orange"/>
+      <geom pos="5.85 0 0.125" size="0.15 2 0.125" material="replay_orange"/>
+    </frame>
+
+    <frame pos="28 0 0" childclass="course">
+      <site name="start_4" pos="0 0 0" user="0.3"/>
+      <geom pos="1.15 0 0.15" size="0.15 2 0.15" material="replay_purple"/>
+      <geom pos="1.45 0 0.3" size="0.15 2 0.3" material="replay_purple"/>
+      <geom pos="1.75 0 0.45" size="0.15 2 0.45" material="replay_purple"/>
+      <geom pos="2.05 0 0.6" size="0.15 2 0.6" material="replay_purple"/>
+      <geom pos="2.35 0 0.75" size="0.15 2 0.75" material="replay_purple"/>
+      <geom pos="3.5 0 0.9" size="1 2 0.9" material="replay_purple"/>
+      <geom pos="4.65 0 0.75" size="0.15 2 0.75" material="replay_purple"/>
+      <geom pos="4.95 0 0.6" size="0.15 2 0.6" material="replay_purple"/>
+      <geom pos="5.25 0 0.45" size="0.15 2 0.45" material="replay_purple"/>
+      <geom pos="5.55 0 0.3" size="0.15 2 0.3" material="replay_purple"/>
+      <geom pos="5.85 0 0.15" size="0.15 2 0.15" material="replay_purple"/>
+    </frame>
+  </worldbody>
+</mujoco>
