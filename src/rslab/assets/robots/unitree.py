@@ -125,7 +125,10 @@ GO2W_CFG = ArticulationCfg(
             actuator_velocity_limit={".*_hip_joint": 30.1, ".*_thigh_joint": 30.1, ".*_calf_joint": 20.07},
             stiffness=25.0,
             damping=0.5,
-            friction=0.0,
+            # Passive joint parameters follow the Unitree Go2W MJCF.
+            armature=0.01,
+            friction=0.2,
+            viscous_friction=0.1,
         ),
         "wheels": PaceDCMotorCfg(
             joint_names_expr=[".*_foot_joint"],
@@ -135,7 +138,8 @@ GO2W_CFG = ArticulationCfg(
             stiffness=0.0,
             damping=0.5,
             armature=0.01,
-            friction=0.0,
+            friction=0.2,
+            viscous_friction=0.1,
         ),
     },
 )
