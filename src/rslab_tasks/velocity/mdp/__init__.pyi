@@ -14,7 +14,9 @@ __all__ = [
     "feet_air_time",
     "feet_air_time_positive_biped",
     "feet_air_time_variance",
+    "feet_contact_forces_b",
     "feet_slide",
+    "joint_acc",
     "joint_acc_l2",
     "joint_pos_penalty",
     "modify_reward_weight_half_life",
@@ -31,7 +33,7 @@ from isaaclab.envs.mdp import *
 from rslab.envs.mdp.rewards import joint_acc_l2
 
 from .curriculums import modify_reward_weight_half_life, terrain_levels_vel, upstairs_terrain_levels
-from .observations import HeightMap, RMAObservations
+from .observations import HeightMap, RMAObservations, feet_contact_forces_b, joint_acc
 from .rewards import (
     feet_air_time,
     feet_air_time_positive_biped,

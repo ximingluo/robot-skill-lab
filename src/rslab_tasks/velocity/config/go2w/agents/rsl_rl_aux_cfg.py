@@ -27,7 +27,7 @@ class RMACfg:
     activation: str = "elu"
     input_group: str = "policy"
     history_length: int = 25
-    privileged_group: str = "rma_obs"
+    privileged_groups: list[str] = ["rma_obs"]
     latent_dim: int = 8
     encoder_hidden_dims: list[int] = [256, 128]
     # Teacher normalization; the TCN student always uses L2-normalized latents.
@@ -45,7 +45,7 @@ class CTSCfg:
     activation: str = "elu"
     input_group: str = "policy"
     history_length: int = 5
-    privileged_group: str = "critic"
+    privileged_groups: list[str] = ["critic", "cts_obs"]
     latent_dim: int = 32
     encoder_hidden_dims: list[int] = [512, 256]
     estimator_hidden_dims: list[int] = [512, 256]

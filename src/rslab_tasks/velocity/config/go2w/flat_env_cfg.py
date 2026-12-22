@@ -36,6 +36,7 @@ class Go2WFlatEnvCfg(Go2WRoughEnvCfg):
         self.observations.critic.height_scan = None
         self.observations.estimator_targets = None
         self.observations.rma_obs = None
+        self.observations.cts_obs = None
         # rewards
         self.rewards.flat_orientation_l2.weight = -2.5
         self.rewards.feet_air_time.weight = 0.0

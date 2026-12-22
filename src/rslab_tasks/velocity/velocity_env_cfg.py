@@ -239,6 +239,26 @@ class EstimationObservationsCfg(AsymmetricObservationsCfg):
             self.concatenate_terms = True
 
     @configclass
+    class CTSObsCfg(ObsGroup):
+        """Additional teacher inputs, scaled to keep contact impacts from dominating the terrain scan."""
+
+        feet_contact_forces = ObsTerm(
+            func=mdp.feet_contact_forces_b,
+            params={
+                "sensor_cfg": SceneEntityCfg(
+                    "contact_forces", body_names=["FL_foot", "FR_foot", "RL_foot", "RR_foot"], preserve_order=True
+                )
+            },
+            scale=0.01,
+        )
+        joint_effort = ObsTerm(func=mdp.joint_effort, scale=0.05)
+        joint_acc = ObsTerm(func=mdp.joint_acc, scale=0.001)
+
+        def __post_init__(self):
+            self.enable_corruption = False
+            self.concatenate_terms = True
+
+    @configclass
     class RMAObsCfg(ObsGroup):
         """Dynamics parameters and local terrain, without full privileged state."""
 
@@ -258,6 +278,7 @@ class EstimationObservationsCfg(AsymmetricObservationsCfg):
     policy: PolicyCfg = PolicyCfg()
     estimator_targets: EstimatorTargetsCfg = EstimatorTargetsCfg()
     rma_obs: RMAObsCfg = RMAObsCfg()
+    cts_obs: CTSObsCfg = CTSObsCfg()
 
 
 @configclass

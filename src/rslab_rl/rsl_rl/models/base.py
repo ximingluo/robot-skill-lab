@@ -38,18 +38,12 @@ class BaseNetwork(nn.Module):
     # Networks without routing state leave the rollout observation schema unchanged.
     mask_key = None
 
-    def __init__(self, obs, cfg, target_group_key):
+    def __init__(self, obs, cfg):
         super().__init__()
-        # target_group_key names the config field, not the observation group itself:
-        # explicit estimation uses target_group; latent distillation uses privileged_group.
         self.cfg = copy.deepcopy(cfg)
         self.input_group = cfg["input_group"]
-        self.target_group = cfg[target_group_key]
-
-        # Observation groups define the network dimensions directly.
         self.history_selector = HistorySelector(obs[self.input_group].shape[1:], cfg["history_length"])
         self.input_dim = self.history_selector.output_dim
-        self.target_dim = obs[self.target_group].shape[-1]
 
     def forward(self, obs):
         """Estimate features from preprocessed, deployable observation groups."""
@@ -90,7 +84,9 @@ class TeacherStudentNetwork(BaseNetwork):
     """Two independent encoders with a common output space; no training schedule."""
 
     def __init__(self, obs, cfg):
-        super().__init__(obs, cfg, "privileged_group")
+        super().__init__(obs, cfg)
+        self.privileged_groups = cfg["privileged_groups"]
+        self.target_dim = sum(obs[name].shape[-1] for name in self.privileged_groups)
         self.output_dim = cfg["latent_dim"]
 
         # Privileged encoder (teacher) and history estimator (student) do not share
@@ -115,7 +111,7 @@ class TeacherStudentNetwork(BaseNetwork):
         )
 
     def encode_privileged(self, obs):
-        privileged_inputs = obs[self.target_group]
+        privileged_inputs = torch.cat([obs[name] for name in self.privileged_groups], dim=-1)
         return self.encoder(privileged_inputs)
 
     def compute_loss(self, obs):

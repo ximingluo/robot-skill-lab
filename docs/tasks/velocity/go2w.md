@@ -80,3 +80,26 @@ Rough 和 Flat 默认同时启用数据增强和镜像损失，可在 `agent.alg
 | `use_data_augmentation` | `true` | 将镜像样本加入 PPO 训练批次 |
 | `use_mirror_loss` | `true` | 鼓励策略在左右对称的观测下输出左右对称的动作 |
 | `mirror_loss_coeff` | `1.0` | 控制镜像损失的权重 |
+
+## Rough 辅助网络训练
+
+### CTS
+
+Actor 主干读取当前帧，Student 读取最近 5 帧。训练时 75% 的环境使用 Teacher。
+Teacher 将 243 维 `critic` 和 44 维 `cts_obs` 拼接为 287 维输入。仅 Teacher 读取以下三项。
+
+- `feet_contact_forces` 按 FL、FR、RL、RR 排列四个轮子的机身系三轴接触力，乘以 0.01。
+- `joint_effort` 包含 16 个关节的实际施加力矩，乘以 0.05。
+- `joint_acc` 包含 16 个关节的角加速度，乘以 0.001。
+
+加载使用 243 维 Teacher 的旧模型时，追加 `'agent.actor.cts.privileged_groups=["critic"]'`。
+
+```bash
+uv run isaaclab train \
+    --rl_library rsl_rl \
+    --task RobotSkillLab-Velocity-Rough-Go2W \
+    agent.seed=42 \
+    agent.run_name=cts \
+    agent.actor.history_length=1 \
+    agent.actor.cts.enabled=true
+```

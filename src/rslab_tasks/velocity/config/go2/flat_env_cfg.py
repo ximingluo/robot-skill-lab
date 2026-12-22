@@ -36,6 +36,7 @@ class Go2FlatEnvCfg(Go2RoughEnvCfg):
         # observations
         self.observations.policy.height_scan = None
         self.observations.critic.height_scan = None
+        self.observations.cts_obs = None
         self.observations.rma_obs.environment.params["sensor_cfg"] = None
         # rewards
         self.rewards.flat_orientation_l2.weight = -2.5

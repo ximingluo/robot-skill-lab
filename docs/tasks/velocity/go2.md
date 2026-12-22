@@ -51,6 +51,15 @@ obs = torch.cat(
 训练时为 `policy` 的角速度、重力和关节状态加入均匀噪声。
 Rough 的 critic 还在首尾分别加入机身系线速度和地形高度扫描。
 
+## CTS
+
+Rough 和 Vision 启用 CTS 时，Teacher 默认拼接 235 维 `critic` 和 36 维 `cts_obs`。新增观测仅供 Teacher 使用。
+
+- 四足接触力按 FL、FR、RL、RR 排列，每只脚取机身系三轴分量，乘以 0.01。
+- 12 个关节的施加力矩乘以 0.05，角加速度乘以 0.001。
+
+加载使用 235 维 Teacher 的旧模型时，追加 `'agent.actor.cts.privileged_groups=["critic"]'`。
+
 ## Curriculum
 
 Rough 使用 `terrain_levels_vel`，重置时按水平位移调整地形：

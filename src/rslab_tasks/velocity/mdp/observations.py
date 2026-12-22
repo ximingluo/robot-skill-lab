@@ -11,9 +11,25 @@ import torch
 import warp as wp
 
 from isaaclab.managers import ManagerTermBase, ObservationTermCfg, SceneEntityCfg
+from isaaclab.utils.math import quat_apply_inverse
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
+
+
+def feet_contact_forces_b(
+    env: "ManagerBasedRLEnv", sensor_cfg: SceneEntityCfg, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+) -> torch.Tensor:
+    """Return each foot's net contact force in the base frame, in sensor selection order."""
+    sensor = env.scene.sensors[sensor_cfg.name]
+    forces_w = sensor.data.net_forces_w.torch[:, sensor_cfg.body_ids]
+    quat_w = env.scene[asset_cfg.name].data.root_quat_w.torch
+    return quat_apply_inverse(quat_w[:, None, :], forces_w).flatten(1)
+
+
+def joint_acc(env: "ManagerBasedRLEnv", asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """Joint accelerations in articulation order."""
+    return env.scene[asset_cfg.name].data.joint_acc.torch[:, asset_cfg.joint_ids]
 
 
 class RMAObservations(ManagerTermBase):

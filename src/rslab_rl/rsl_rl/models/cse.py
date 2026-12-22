@@ -19,8 +19,9 @@ class CSE(BaseNetwork):
     def __init__(self, obs, cfg):
         from rsl_rl.modules import MLP, EmpiricalNormalization
 
-        super().__init__(obs, cfg, "target_group")
-        self.output_dim = self.target_dim
+        super().__init__(obs, cfg)
+        self.target_group = cfg["target_group"]
+        self.output_dim = obs[self.target_group].shape[-1]
         self.obs_normalization = cfg["obs_normalization"]
         normalizer = EmpiricalNormalization(self.input_dim) if self.obs_normalization else nn.Identity()
         # Keep preprocessing inside the estimator so checkpointing and policy export

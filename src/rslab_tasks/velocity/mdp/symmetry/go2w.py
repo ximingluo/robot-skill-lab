@@ -53,7 +53,7 @@ def compute_symmetric_states(
         obs_aug = obs.repeat(2)
 
         # policy, critic and auxiliary observation groups
-        for group in ("policy", "critic", "estimator_targets", "rma_obs"):
+        for group in ("policy", "critic", "estimator_targets", "rma_obs", "cts_obs"):
             if group not in obs:
                 continue
             terms = tuple(env.unwrapped.observation_manager.active_terms[group])
@@ -199,6 +199,8 @@ def _obs_symmetry(
     joint_groups = {
         "joint_pos": tuple(name for name in joint_names if not name.endswith("_foot_joint")),
         "joint_vel": joint_names,
+        "joint_effort": joint_names,
+        "joint_acc": joint_names,
         "actions": _action_joint_names(joint_names),
     }
     perm, sign = [], []
@@ -208,6 +210,10 @@ def _obs_symmetry(
             term_sign = _BASE_SIGNS[term]
         elif term in joint_groups:
             term_perm, term_sign = _joint_permutation(joint_groups[term])
+        elif term == "feet_contact_forces":
+            # Swap FL/FR and RL/RR, reversing the lateral component of each base-frame force.
+            term_perm = [3, 4, 5, 0, 1, 2, 9, 10, 11, 6, 7, 8]
+            term_sign = [1.0, -1.0, 1.0] * 4
         elif term == "height_scan":
             # Reverse the lateral axis, which is the row axis for XY grids and the column axis for YX grids.
             if scan is None:
