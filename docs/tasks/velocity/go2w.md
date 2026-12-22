@@ -64,3 +64,19 @@ Rough 使用 `terrain_levels_vel`，重置时按水平位移调整地形：
 Flat 关闭地形课程。当前没有速度命令范围课程。
 
 Rough 和 Flat 的 `ang_vel_xy_l2`、`joint_pos_penalty` 权重从 0 开始，每 500 轮与表中目标权重的差距减半。
+
+## Symmetry
+
+- [`compute_symmetric_states`](../../../src/rslab_tasks/velocity/mdp/symmetry/go2w.py) 通过 `x[..., perm] * sign` 实现左右镜像。`perm` 指定源列，`sign` 决定是否取反。
+- 观测按环境中各观测项的拼接顺序构建映射，动作按 12 个腿关节位置目标和 4 个轮速目标构建映射。
+- 左右关节按名称配对，适配不同仿真后端的关节顺序。
+- 首次调用时生成并缓存 `perm` 和 `sign`，后续直接复用。
+- 镜像沿特征维进行，一次处理所有历史帧，保持时间顺序。
+
+Rough 和 Flat 默认同时启用数据增强和镜像损失，可在 `agent.algorithm.symmetry_cfg` 中独立配置。
+
+| 参数 | 默认值 | 作用 |
+| --- | --- | --- |
+| `use_data_augmentation` | `true` | 将镜像样本加入 PPO 训练批次 |
+| `use_mirror_loss` | `true` | 鼓励策略在左右对称的观测下输出左右对称的动作 |
+| `mirror_loss_coeff` | `1.0` | 控制镜像损失的权重 |

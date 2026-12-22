@@ -10,7 +10,9 @@
 
 from isaaclab.utils import configclass
 
-from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
+from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg, RslRlSymmetryCfg
+
+from rslab_tasks.velocity.mdp.symmetry import go2w
 
 from .rsl_rl_aux_cfg import CSECfg, CTSCfg, RMACfg
 
@@ -56,6 +58,12 @@ class Go2WPPORunnerCfg(RslRlOnPolicyRunnerCfg):
         lam=0.95,
         desired_kl=0.01,
         max_grad_norm=1.0,
+        symmetry_cfg=RslRlSymmetryCfg(
+            use_data_augmentation=True,
+            use_mirror_loss=True,
+            mirror_loss_coeff=1.0,
+            data_augmentation_func=go2w.compute_symmetric_states,
+        ),
     )
 
 
