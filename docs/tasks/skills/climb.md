@@ -118,7 +118,7 @@ target_leg_pos = default_leg_pos + 0.25 * action_leg
 target_wheel_vel = 10.0 * action_wheel
 ```
 
-轮子使用速度控制，`stiffness=0`，`damping=0.5`。Climb 任务将轮关节的 `armature` 设为 0.01 kg·m²。
+轮子使用速度控制，`stiffness=0`，`damping=0.5`。轮关节的 `armature` 为 0.01 kg·m²。
 
 ## Commands
 

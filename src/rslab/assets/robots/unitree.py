@@ -134,6 +134,7 @@ GO2W_CFG = ArticulationCfg(
             actuator_velocity_limit=30.1,
             stiffness=0.0,
             damping=0.5,
+            armature=0.01,
             friction=0.0,
         ),
     },

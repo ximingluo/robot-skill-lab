@@ -204,9 +204,9 @@
       </material>
     </visual>
     <collision>
-      <origin rpy="0 0 0" xyz="0 0.0 0" />
+      <origin rpy="-1.5707963267948966 0 0" xyz="0 0.048092 0" />
       <geometry>
-        <mesh filename="package://go2w/dae/left_wheel.dae" />
+        <cylinder radius="0.086" length="0.051815" />
       </geometry>
     </collision>
   </link>
@@ -366,10 +366,9 @@
       </material>
     </visual>
     <collision>
-      <origin rpy="0 0 0" xyz="0 -0.0 0" />
+      <origin rpy="-1.5707963267948966 0 0" xyz="0 -0.048092 0" />
       <geometry>
-        <mesh filename="package://go2w/dae/right_wheel.dae" />
-
+        <cylinder radius="0.086" length="0.051815" />
       </geometry>
     </collision>
   </link>
@@ -529,10 +528,9 @@
       </material>
     </visual>
     <collision>
-      <origin rpy="0 0 0" xyz="0 0.0 0" />
+      <origin rpy="-1.5707963267948966 0 0" xyz="0 0.048092 0" />
       <geometry>
-        <mesh filename="package://go2w/dae/left_wheel.dae" />
-
+        <cylinder radius="0.086" length="0.051815" />
       </geometry>
     </collision>
   </link>
@@ -691,10 +689,9 @@
       </material>
     </visual>
     <collision>
-      <origin rpy="0 0 0" xyz="0 -0.0 0" />
+      <origin rpy="-1.5707963267948966 0 0" xyz="0 -0.048092 0" />
       <geometry>
-        <mesh filename="package://go2w/dae/right_wheel.dae" />
-
+        <cylinder radius="0.086" length="0.051815" />
       </geometry>
     </collision>
   </link>

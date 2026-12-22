@@ -1,0 +1,203 @@
+<mujoco model="go2w">
+  <!-- Derived from ../urdf/go2w.urdf and ../dae. See ../LICENSE. -->
+  <compiler angle="radian" eulerseq="XYZ" fusestatic="true"/>
+
+  <default>
+    <default class="go2w_visual">
+      <geom type="mesh" group="1" contype="0" conaffinity="0" density="0"/>
+    </default>
+    <default class="go2w_collision">
+      <geom group="3"/>
+    </default>
+  </default>
+
+  <asset>
+    <mesh name="base_shell" file="meshes/base_shell.stl"/>
+    <mesh name="base_logo" file="meshes/base_logo.stl"/>
+    <mesh name="base_decal" file="meshes/base_decal.stl"/>
+    <mesh name="base_metal" file="meshes/base_metal.stl"/>
+    <mesh name="base_trim" file="meshes/base_trim.stl"/>
+    <mesh name="hip_shell" file="meshes/hip_shell.stl"/>
+    <mesh name="hip_trim" file="meshes/hip_trim.stl"/>
+    <mesh name="thigh_shell" file="meshes/thigh_shell.stl"/>
+    <mesh name="thigh_trim" file="meshes/thigh_trim.stl"/>
+    <mesh name="calf" file="../dae/calf.stl"/>
+    <mesh name="left_wheel" file="meshes/left_wheel.stl"/>
+    <mesh name="thigh_mirror_shell" file="meshes/thigh_mirror_shell.stl"/>
+    <mesh name="thigh_mirror_trim" file="meshes/thigh_mirror_trim.stl"/>
+    <mesh name="calf_mirror" file="../dae/calf_mirror.stl"/>
+    <mesh name="right_wheel" file="meshes/right_wheel.stl"/>
+  </asset>
+
+  <worldbody>
+    <body name="base">
+      <inertial pos="0.021112 0 -0.005366" mass="6.921" fullinertia="0.02448 0.098077 0.107 0.00012166 0.0014849 -3.12e-05"/>
+      <freejoint name="floating_base_joint"/>
+      <geom class="go2w_collision" size="0.1881 0.04675 0.057" type="box"/>
+      <geom class="go2w_visual" mesh="base_shell" rgba="0.67058825 0.69411767 0.77254903 1"/>
+      <geom class="go2w_visual" mesh="base_logo" rgba="1 1 1 1"/>
+      <geom class="go2w_visual" mesh="base_decal" rgba="0.007843138 0.007843138 0.007843138 1"/>
+      <geom class="go2w_visual" mesh="base_metal" rgba="0.011764706 0.011764706 0.011764706 1"/>
+      <geom class="go2w_visual" mesh="base_trim" rgba="0.023529412 0.023529412 0.023529412 1"/>
+      <body name="Head_upper" pos="0.285 0 0.01">
+        <inertial pos="0 0 0" mass="0.001" fullinertia="9.6e-06 9.6e-06 9.6e-06 0 0 0"/>
+        <geom class="go2w_collision" size="0.06 0.045" type="cylinder"/>
+        <body name="Head_lower" pos="0.008 0 -0.07">
+          <inertial pos="0 0 0" mass="0.001" fullinertia="9.6e-06 9.6e-06 9.6e-06 0 0 0"/>
+          <geom class="go2w_collision" size="0.06"/>
+        </body>
+      </body>
+
+      <body name="FL_hip" pos="0.1934 0.0465 0">
+        <inertial pos="-0.0054 0.00194 -0.000105" mass="0.678" fullinertia="0.00048 0.000884 0.000596 -3.01e-06 1.11e-06 -1.42e-06"/>
+        <joint name="FL_hip_joint" range="-1.0472 1.0472" actuatorfrcrange="-23.7 23.7" axis="1 0 0"/>
+        <geom class="go2w_collision" size="0.046 0.02" pos="0 0.08 0" euler="1.5707963267948966 0 0" type="cylinder"/>
+        <geom class="go2w_visual" mesh="hip_shell" rgba="0.67058825 0.69411767 0.77254903 1"/>
+        <geom class="go2w_visual" mesh="hip_trim" rgba="0.9019608 0.9490196 0.9490196 1"/>
+        <body name="FL_thigh" pos="0 0.0955 0">
+          <inertial pos="-0.00374 -0.0223 -0.0327" mass="1.152" fullinertia="0.00584 0.0058 0.00103 8.72e-05 -0.000289 0.000808"/>
+          <joint name="FL_thigh_joint" range="-1.5707963267948966 3.4907" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+          <geom class="go2w_collision" size="0.055 0.01225 0.017" pos="0 0 -0.1065" euler="0 1.5707963267948966 0" type="box"/>
+          <geom class="go2w_visual" mesh="thigh_shell" rgba="0.67058825 0.69411767 0.77254903 1"/>
+          <geom class="go2w_visual" mesh="thigh_trim" rgba="0.9019608 0.9490196 0.9490196 1"/>
+          <body name="FL_calf" pos="0 0 -0.213">
+            <inertial pos="0.00548 -0.000975 -0.115" mass="0.154" fullinertia="0.00108 0.0011 3.29e-05 3.4e-07 1.72e-05 8.28e-06"/>
+            <joint name="FL_calf_joint" range="-2.7227 -0.83776" actuatorfrcrange="-35.55 35.55" axis="0 1 0"/>
+            <geom class="go2w_collision" size="0.012 0.06" pos="0.008 0 -0.06" euler="0 -0.21 0" type="cylinder"/>
+            <geom class="go2w_visual" mesh="calf" rgba="1 1 1 1"/>
+            <body name="FL_calflower" pos="0.02 0 -0.148" euler="0 0.05 0">
+              <geom class="go2w_collision" size="0.011 0.0325" type="cylinder"/>
+              <body name="FL_calflower1" pos="-0.01 0 -0.04" euler="0 0.48 0">
+                <geom class="go2w_collision" size="0.0155 0.015" type="cylinder"/>
+              </body>
+            </body>
+            <body name="FL_foot_motor" pos="0 0.01 -0.2264">
+              <inertial pos="0 0 0" mass="0.646" fullinertia="0.001 0.0016 0.001 0 0 0"/>
+              <geom class="go2w_collision" size="0.05 0.025" euler="1.5707963267948966 0 0" type="cylinder"/>
+            </body>
+            <body name="FL_foot" pos="0 0 -0.2264">
+              <inertial pos="0 0.06 0" mass="0.52" fullinertia="0.0007 0.0012 0.0007 0 0 0"/>
+              <joint name="FL_foot_joint" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+              <geom class="go2w_collision" size="0.086 0.0259075" pos="0 0.048092 0" euler="-1.5707963267948966 0 0" type="cylinder"/>
+              <geom class="go2w_visual" mesh="left_wheel" rgba="0.4 0.4 0.4 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <body name="FR_hip" pos="0.1934 -0.0465 0">
+        <inertial pos="-0.0054 -0.00194 -0.000105" mass="0.678" fullinertia="0.00048 0.000884 0.000596 3.01e-06 1.11e-06 1.42e-06"/>
+        <joint name="FR_hip_joint" range="-1.0472 1.0472" actuatorfrcrange="-23.7 23.7" axis="1 0 0"/>
+        <geom class="go2w_collision" size="0.046 0.02" pos="0 -0.08 0" euler="1.5707963267948966 0 0" type="cylinder"/>
+        <geom class="go2w_visual" mesh="hip_shell" rgba="0.67058825 0.69411767 0.77254903 1" euler="3.1415 0 0"/>
+        <geom class="go2w_visual" mesh="hip_trim" rgba="0.9019608 0.9490196 0.9490196 1" euler="3.1415 0 0"/>
+        <body name="FR_thigh" pos="0 -0.0955 0">
+          <inertial pos="-0.00374 0.0223 -0.0327" mass="1.152" fullinertia="0.00584 0.0058 0.00103 -8.72e-05 -0.000289 -0.000808"/>
+          <joint name="FR_thigh_joint" range="-1.5707963267948966 3.4907" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+          <geom class="go2w_collision" size="0.055 0.01225 0.017" pos="0 0 -0.1065" euler="0 1.5707963267948966 0" type="box"/>
+          <geom class="go2w_visual" mesh="thigh_mirror_shell" rgba="0.67058825 0.69411767 0.77254903 1"/>
+          <geom class="go2w_visual" mesh="thigh_mirror_trim" rgba="0.9019608 0.9490196 0.9490196 1"/>
+          <body name="FR_calf" pos="0 0 -0.213">
+            <inertial pos="0.00548 0.000975 -0.115" mass="0.154" fullinertia="0.00108 0.0011 3.29e-05 -3.4e-07 1.72e-05 -8.28e-06"/>
+            <joint name="FR_calf_joint" range="-2.7227 -0.83776" actuatorfrcrange="-35.55 35.55" axis="0 1 0"/>
+            <geom class="go2w_collision" size="0.013 0.06" pos="0.01 0 -0.06" euler="0 -0.2 0" type="cylinder"/>
+            <geom class="go2w_visual" mesh="calf_mirror" rgba="1 1 1 1"/>
+            <body name="FR_calflower" pos="0.02 0 -0.148" euler="0 0.05 0">
+              <geom class="go2w_collision" size="0.011 0.0325" type="cylinder"/>
+              <body name="FR_calflower1" pos="-0.01 0 -0.04" euler="0 0.48 0">
+                <geom class="go2w_collision" size="0.0155 0.015" type="cylinder"/>
+              </body>
+            </body>
+            <body name="FR_foot_motor" pos="0 -0.01 -0.2264">
+              <inertial pos="0 0 0" mass="0.646" fullinertia="0.001 0.0016 0.001 0 0 0"/>
+              <geom class="go2w_collision" size="0.05 0.025" euler="1.5707963267948966 0 0" type="cylinder"/>
+            </body>
+            <body name="FR_foot" pos="0 0 -0.2264">
+              <inertial pos="0 -0.06 0" mass="0.52" fullinertia="0.0007 0.0012 0.0007 0 0 0"/>
+              <joint name="FR_foot_joint" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+              <geom class="go2w_collision" size="0.086 0.0259075" pos="0 -0.048092 0" euler="-1.5707963267948966 0 0" type="cylinder"/>
+              <geom class="go2w_visual" mesh="right_wheel" rgba="0.4 0.4 0.4 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <body name="RL_hip" pos="-0.1934 0.0465 0">
+        <inertial pos="0.0054 0.00194 -0.000105" mass="0.678" fullinertia="0.00048 0.000884 0.000596 3.01e-06 -1.11e-06 -1.42e-06"/>
+        <joint name="RL_hip_joint" range="-1.0472 1.0472" actuatorfrcrange="-23.7 23.7" axis="1 0 0"/>
+        <geom class="go2w_collision" size="0.046 0.02" pos="0 0.08 0" euler="1.5707963267948966 0 0" type="cylinder"/>
+        <geom class="go2w_visual" mesh="hip_shell" rgba="0.67058825 0.69411767 0.77254903 1" euler="0 3.1415 0"/>
+        <geom class="go2w_visual" mesh="hip_trim" rgba="0.9019608 0.9490196 0.9490196 1" euler="0 3.1415 0"/>
+        <body name="RL_thigh" pos="0 0.0955 0">
+          <inertial pos="-0.00374 -0.0223 -0.0327" mass="1.152" fullinertia="0.00584 0.0058 0.00103 8.72e-05 -0.000289 0.000808"/>
+          <joint name="RL_thigh_joint" range="-0.5236 4.5379" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+          <geom class="go2w_collision" size="0.055 0.01225 0.017" pos="0 0 -0.1065" euler="0 1.5707963267948966 0" type="box"/>
+          <geom class="go2w_visual" mesh="thigh_shell" rgba="0.67058825 0.69411767 0.77254903 1"/>
+          <geom class="go2w_visual" mesh="thigh_trim" rgba="0.9019608 0.9490196 0.9490196 1"/>
+          <body name="RL_calf" pos="0 0 -0.213">
+            <inertial pos="0.00548 -0.000975 -0.115" mass="0.154" fullinertia="0.00108 0.0011 3.29e-05 3.4e-07 1.72e-05 8.28e-06"/>
+            <joint name="RL_calf_joint" range="-2.7227 -0.83776" actuatorfrcrange="-35.55 35.55" axis="0 1 0"/>
+            <geom class="go2w_collision" size="0.013 0.06" pos="0.01 0 -0.06" euler="0 -0.2 0" type="cylinder"/>
+            <geom class="go2w_visual" mesh="calf" rgba="1 1 1 1"/>
+            <body name="RL_calflower" pos="0.02 0 -0.148" euler="0 0.05 0">
+              <geom class="go2w_collision" size="0.011 0.0325" type="cylinder"/>
+              <body name="RL_calflower1" pos="-0.01 0 -0.04" euler="0 0.48 0">
+                <geom class="go2w_collision" size="0.0155 0.015" type="cylinder"/>
+              </body>
+            </body>
+            <body name="RL_foot_motor" pos="0 0.01 -0.2264">
+              <inertial pos="0 0 0" mass="0.646" fullinertia="0.001 0.0016 0.001 0 0 0"/>
+              <geom class="go2w_collision" size="0.05 0.025" euler="1.5707963267948966 0 0" type="cylinder"/>
+            </body>
+            <body name="RL_foot" pos="0 0 -0.2264">
+              <inertial pos="0 0.06 0" mass="0.52" fullinertia="0.0007 0.0012 0.0007 0 0 0"/>
+              <joint name="RL_foot_joint" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+              <geom class="go2w_collision" size="0.086 0.0259075" pos="0 0.048092 0" euler="-1.5707963267948966 0 0" type="cylinder"/>
+              <geom class="go2w_visual" mesh="left_wheel" rgba="0.4 0.4 0.4 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <body name="RR_hip" pos="-0.1934 -0.0465 0">
+        <inertial pos="0.0054 -0.00194 -0.000105" mass="0.678" fullinertia="0.00048 0.000884 0.000596 -3.01e-06 -1.11e-06 1.42e-06"/>
+        <joint name="RR_hip_joint" range="-1.0472 1.0472" actuatorfrcrange="-23.7 23.7" axis="1 0 0"/>
+        <geom class="go2w_collision" size="0.046 0.02" pos="0 -0.08 0" euler="1.5707963267948966 0 0" type="cylinder"/>
+        <geom class="go2w_visual" mesh="hip_shell" rgba="0.67058825 0.69411767 0.77254903 1" euler="3.1415 3.1415 0"/>
+        <geom class="go2w_visual" mesh="hip_trim" rgba="0.9019608 0.9490196 0.9490196 1" euler="3.1415 3.1415 0"/>
+        <body name="RR_thigh" pos="0 -0.0955 0">
+          <inertial pos="-0.00374 0.0223 -0.0327" mass="1.152" fullinertia="0.00584 0.0058 0.00103 -8.72e-05 -0.000289 -0.000808"/>
+          <joint name="RR_thigh_joint" range="-0.5236 4.5379" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+          <geom class="go2w_collision" size="0.055 0.01225 0.017" pos="0 0 -0.1065" euler="0 1.5707963267948966 0" type="box"/>
+          <geom class="go2w_visual" mesh="thigh_mirror_shell" rgba="0.67058825 0.69411767 0.77254903 1"/>
+          <geom class="go2w_visual" mesh="thigh_mirror_trim" rgba="0.9019608 0.9490196 0.9490196 1"/>
+          <body name="RR_calf" pos="0 0 -0.213">
+            <inertial pos="0.00548 0.000975 -0.115" mass="0.154" fullinertia="0.00108 0.0011 3.29e-05 -3.4e-07 1.72e-05 -8.28e-06"/>
+            <joint name="RR_calf_joint" range="-2.7227 -0.83776" actuatorfrcrange="-35.55 35.55" axis="0 1 0"/>
+            <geom class="go2w_collision" size="0.013 0.06" pos="0.01 0 -0.06" euler="0 -0.2 0" type="cylinder"/>
+            <geom class="go2w_visual" mesh="calf_mirror" rgba="1 1 1 1"/>
+            <body name="RR_calflower" pos="0.02 0 -0.148" euler="0 0.05 0">
+              <geom class="go2w_collision" size="0.011 0.0325" type="cylinder"/>
+              <body name="RR_calflower1" pos="-0.01 0 -0.04" euler="0 0.48 0">
+                <geom class="go2w_collision" size="0.0155 0.015" type="cylinder"/>
+              </body>
+            </body>
+            <body name="RR_foot_motor" pos="0 -0.01 -0.2264">
+              <inertial pos="0 0 0" mass="0.646" fullinertia="0.001 0.0016 0.001 0 0 0"/>
+              <geom class="go2w_collision" size="0.05 0.025" euler="1.5707963267948966 0 0" type="cylinder"/>
+            </body>
+            <body name="RR_foot" pos="0 0 -0.2264">
+              <inertial pos="0 -0.06 0" mass="0.52" fullinertia="0.0007 0.0012 0.0007 0 0 0"/>
+              <joint name="RR_foot_joint" actuatorfrcrange="-23.7 23.7" axis="0 1 0"/>
+              <geom class="go2w_collision" size="0.086 0.0259075" pos="0 -0.048092 0" euler="-1.5707963267948966 0 0" type="cylinder"/>
+              <geom class="go2w_visual" mesh="right_wheel" rgba="0.4 0.4 0.4 1"/>
+            </body>
+          </body>
+        </body>
+      </body>
+
+      <body name="imu" pos="-0.02557 0 0.04232"/>
+      <body name="radar" pos="0.28945 0 -0.046825" euler="0 2.8782 0"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -240,7 +240,6 @@ class Go2WClimbEnvCfg(ClimbEnvCfg):
         super().__post_init__()
         # scene
         self.scene.robot = replace(GO2W_CFG, prim_path="{ENV_REGEX_NS}/Robot")
-        self.scene.robot.actuators["wheels"].armature = 0.01
         self.episode_length_s = 10.0
         self.scene.contact_forces.prim_path = "{ENV_REGEX_NS}/Robot/Geometry/.*"
         for name in self.foot_scanners:
