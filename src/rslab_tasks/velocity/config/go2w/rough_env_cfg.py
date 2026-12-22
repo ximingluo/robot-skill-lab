@@ -141,5 +141,3 @@ class Go2WRoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         )
         # Keep the Go2 action-rate penalty as an initial tuning value.
         self.rewards.action_rate_l2.weight = -0.005
-        # terminations
-        self.terminations.base_contact.params["sensor_cfg"].body_names = "base"

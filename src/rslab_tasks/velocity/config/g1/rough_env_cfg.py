@@ -168,8 +168,6 @@ class G1RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.rewards.dof_torques_l2.params["asset_cfg"] = SceneEntityCfg(
             "robot", joint_names=[".*_hip_.*", ".*_knee_joint", ".*_ankle_.*"]
         )
-        # terminations
-        self.terminations.base_contact.params["sensor_cfg"].body_names = "torso_link"
         # events
         self.events.add_base_mass.params["asset_cfg"].body_names = "torso_link"
         self.events.base_com = None

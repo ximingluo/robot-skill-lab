@@ -29,8 +29,8 @@ class Go2Rewards(RewardsCfg):
 
     The stock velocity task has no term constraining base height. Go2 carries colliders on its
     legs (not just the feet), so a policy can rest its weight on the legs and collect the full
-    episode-length alive bonus from a permanent crouch -- torso-contact termination never fires
-    and flat-orientation reward can't see it, since the torso stays level while the robot sinks.
+    episode-length alive bonus from a permanent crouch. The torso can stay level as it sinks,
+    so an orientation penalty alone cannot detect this behavior.
     """
 
     base_height_l2 = RewTerm(
@@ -76,5 +76,3 @@ class Go2RoughEnvCfg(LocomotionVelocityRoughEnvCfg):
         # action_rate_l2: halved from the shared default of -0.01. The stronger penalty locked
         # one hind foot into a low-amplitude, dragging gait on flat terrain with Newton.
         self.rewards.action_rate_l2.weight = -0.005
-        # terminations
-        self.terminations.base_contact.params["sensor_cfg"].body_names = "base"

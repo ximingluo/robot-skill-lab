@@ -53,6 +53,10 @@ Actor 和 Critic 的 16 维 `joint_vel`（12 个腿关节和 4 个轮子）均�
 Actor 的关节速度噪声在缩放前为 `[-1.5, 1.5]`，缩放后为 `[-0.075, 0.075]`。
 Critic 读取无噪声的 `critic` 组，在上述观测前加入 `base_lin_vel`，Rough 还在末尾加入 `height_scan`。
 
+## Terminations
+
+Rough 和 Flat 在机身倾角超过 90° 时终止回合，保留超时重置。机身接触地形后仍可继续运动。
+
 ## Curriculum
 
 Rough 使用 `terrain_levels_vel`，重置时按水平位移调整地形：
